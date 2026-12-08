@@ -1,5 +1,3 @@
-// Datos de ejemplo para arrancar el tablero sin tener /admin todavía.
-// Se cargan UNA sola vez: si la base ya tiene autos, no se toca nada.
 import { guardarAjustes } from "./ajustes.js";
 import { db } from "./db.js";
 import { cargarHistorialDemo } from "./demoHistorial.js";
@@ -11,12 +9,10 @@ export interface VehiculoSemilla {
   modelo: string;
   color: string;
   matricula: string;
-  diasAtras: number; // hace cuántos días entró al taller
+  diasAtras: number;
   servicios: { tipo: TipoServicio; estado: EstadoServicio }[];
 }
 
-// Autos y modelos típicos de un taller en Uruguay, con estados variados
-// para que se vean los tres colores de cono y las tarjetas "Listo".
 const SEMILLA: VehiculoSemilla[] = [
   {
     marca: "Chevrolet",
@@ -53,8 +49,6 @@ const SEMILLA: VehiculoSemilla[] = [
     ],
   },
   {
-    // Todos los servicios terminados: sale la tarjeta verde "Listo" y, pasadas
-    // las horas del ajuste horas_visible_terminado, desaparece sola de /display.
     marca: "Suzuki",
     modelo: "Fronx",
     color: "Azul",
@@ -110,9 +104,6 @@ const SEMILLA: VehiculoSemilla[] = [
   },
 ];
 
-// Fecha de hace N días, con día + hora ("YYYY-MM-DD HH:MM:SS", en UTC como
-// datetime('now') de SQLite). Con hora, el orden de /display queda definido
-// aunque dos autos hayan entrado el mismo día.
 function fechaHaceDias(dias: number): string {
   const d = new Date();
   d.setDate(d.getDate() - dias);
@@ -120,8 +111,7 @@ function fechaHaceDias(dias: number): string {
 }
 
 export function sembrarSiVacia(): void {
-  // En la demo, los ajustes de post-venta quedan listos aunque la base ya
-  // tenga autos (ver demo.ts).
+  // En modo demo los ajustes se aplican siempre, incluso si la base ya tiene autos.
   if (MODO_DEMO) guardarAjustes(AJUSTES_DEMO);
 
   const { total } = db.prepare("SELECT COUNT(*) AS total FROM vehiculos").get() as {
@@ -142,7 +132,6 @@ export function sembrarSiVacia(): void {
     VALUES (?, ?, ?)
   `);
 
-  // Todo o nada: si algo falla, no queda media semilla cargada.
   const sembrar = db.transaction((autos: VehiculoSemilla[]) => {
     for (const auto of autos) {
       const { lastInsertRowid } = insertarVehiculo.run(
@@ -156,8 +145,6 @@ export function sembrarSiVacia(): void {
         insertarServicio.run(Number(lastInsertRowid), servicio.tipo, servicio.estado);
       }
     }
-    // Demo: además, historial falso de ~5 semanas y el PIN de /reportes (en la
-    // misma transacción: o queda todo o no queda nada).
     if (MODO_DEMO) {
       const historicos = cargarHistorialDemo();
       console.log(`Historial falso para /reportes: ${historicos} autos ya retirados.`);

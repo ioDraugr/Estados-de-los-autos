@@ -1,6 +1,3 @@
-// Historial de cambios (historial.ts): qué se anota en cada alta, cambio de
-// estado, retiro y agregado/quitado de servicios, contra una base descartable
-// (ver ayudas.ts). Lo que falla o se rechaza no deja ninguna fila.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import {
@@ -24,12 +21,10 @@ interface FilaHistorial {
   fecha: string;
 }
 
-// Todas las filas del historial, en el orden en que se anotaron.
 function leerHistorial(): FilaHistorial[] {
   return db.prepare("SELECT * FROM historial ORDER BY id").all() as FilaHistorial[];
 }
 
-// Lo que importa de cada fila para comparar (sin id ni fecha, que cambian).
 function resumen(fila: FilaHistorial) {
   const { id: _id, fecha: _fecha, ...resto } = fila;
   return resto;
@@ -37,7 +32,6 @@ function resumen(fila: FilaHistorial) {
 
 describe("historial", () => {
   beforeEach(limpiarBase);
-  // Por si un test dejó la trampa armada (ver "si el cambio falla...").
   afterEach(() => db.exec("DROP TRIGGER IF EXISTS temp.avisos_rotos"));
 
   test("el alta anota el ingreso y cada servicio agregado (de NULL a esperando)", () => {
@@ -115,11 +109,8 @@ describe("historial", () => {
     quitarServicio(vitrificado);
     const antes = leerHistorial();
 
-    // Servicio que no existe.
     assert.equal(cambiarEstado(999_999, "en_proceso"), false);
-    // Servicio ya quitado.
     assert.equal(cambiarEstado(vitrificado, "en_proceso"), false);
-    // Estado inválido.
     assert.throws(
       () => cambiarEstado(auto.servicio("polarizado"), "listo" as never),
       /Estado inválido/,
@@ -140,7 +131,6 @@ describe("historial", () => {
       BEGIN SELECT RAISE(ABORT, 'avisos rotos'); END;
     `);
     assert.throws(() => cambiarEstado(polarizado, "en_proceso"), /avisos rotos/);
-    // Lo mismo con un alta: ni el auto ni su ingreso quedan.
     assert.throws(() => crearAuto(["vitrificado"]), /avisos rotos/);
 
     assert.deepEqual(leerHistorial(), antes);

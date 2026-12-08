@@ -1,7 +1,3 @@
-// Límite de intentos de PIN (intentosPin.ts) y cambio de PIN (auth.ts), contra
-// una base descartable (ver ayudas.ts). El limitador se prueba con un reloj de
-// mentira; lo de auth.ts usa el limitador real, con una IP distinta por test
-// para que los fallos de uno no bloqueen al siguiente.
 import assert from "node:assert/strict";
 import type { NextFunction, Request, Response } from "express";
 import { beforeEach, describe, test } from "node:test";
@@ -20,7 +16,6 @@ import {
 const MINUTO = 60 * 1000;
 const PIN = "1234";
 
-// Reloj que avanza solo cuando el test lo pide.
 function relojFalso(): { ahora: () => number; avanzar: (ms: number) => void } {
   let ms = 1_000_000;
   return { ahora: () => ms, avanzar: (delta) => (ms += delta) };
@@ -37,7 +32,6 @@ describe("límite de intentos (por IP)", () => {
       bloqueado: true,
       minutosRestantes: MINUTOS_BLOQUEO,
     });
-    // Los minutos se redondean para arriba: a los 30 s todavía faltan 5.
     reloj.avanzar(30 * 1000);
     assert.deepEqual(limite.consultar("A"), { bloqueado: true, minutosRestantes: 5 });
     reloj.avanzar(3 * MINUTO);
@@ -48,12 +42,10 @@ describe("límite de intentos (por IP)", () => {
     const reloj = relojFalso();
     const limite = crearLimitador(reloj.ahora);
     for (let i = 0; i < MAX_FALLIDOS; i++) limite.registrarFallo("A");
-    // Más fallos durante el bloqueo no lo estiran.
     reloj.avanzar(4 * MINUTO);
     limite.registrarFallo("A");
     reloj.avanzar(1 * MINUTO);
     assert.deepEqual(limite.consultar("A"), { bloqueado: false });
-    // De cero: hacen falta otros 5 para volver a bloquear.
     for (let i = 1; i < MAX_FALLIDOS; i++) {
       assert.equal(limite.registrarFallo("A").bloqueado, false);
     }
@@ -86,12 +78,10 @@ describe("límite de intentos (por IP)", () => {
     limite.registrarFallo("un-fallo");
     assert.equal(limite.cantidad(), 2);
 
-    // Pasado el bloqueo, el próximo intento de otra IP limpia la bloqueada.
     reloj.avanzar(MINUTOS_BLOQUEO * MINUTO);
     limite.registrarFallo("otra");
     assert.equal(limite.cantidad(), 2);
 
-    // Pasado el tiempo de olvido, también la que tenía un solo fallo.
     reloj.avanzar(MINUTOS_OLVIDO * MINUTO);
     limite.registrarFallo("otra-mas");
     assert.equal(limite.cantidad(), 1);
@@ -119,13 +109,12 @@ describe("PIN con límite (auth.ts)", () => {
     assert.equal(quinto?.cuerpo.minutosRestantes, MINUTOS_BLOQUEO);
     assert.match(quinto?.cuerpo.error ?? "", /Demasiados intentos\. Probá de nuevo en 5 min\./);
     assert.equal(verificarPin(ip, PIN)?.status, 429);
-    // Otro dispositivo sigue entrando.
     assert.equal(verificarPin(`${ip}-otro`, PIN), null);
   });
 
   test("solo el login pone los fallos en cero", () => {
     for (let i = 1; i < MAX_FALLIDOS; i++) verificarPin(ip, "0000");
-    assert.equal(verificarPin(ip, PIN), null); // pedido común: no reinicia
+    assert.equal(verificarPin(ip, PIN), null);
     assert.equal(verificarPin(ip, "0000")?.status, 429);
 
     const otra = `${ip}-login`;
@@ -195,11 +184,9 @@ describe("PIN con límite (auth.ts)", () => {
         status: 401,
         cuerpo: { error: "El PIN actual no es correcto", motivo: "pin_actual" },
       });
-      // Como en la ruta: el header con el PIN guardado bien no borra los fallos.
       assert.equal(verificarPin(ip, PIN), null);
     }
     assert.equal(cambiarPin(ip, "0000", "5678")?.status, 429);
-    // Bloqueado: ni con el actual bien se cambia, ni se entra.
     assert.equal(cambiarPin(ip, PIN, "5678")?.status, 429);
     assert.equal(verificarPin(ip, PIN)?.status, 429);
     assert.equal(obtenerPin(), PIN);

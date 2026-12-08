@@ -64,8 +64,6 @@ export const {
   revisarDiario,
 } = await import("../src/respaldos.js");
 
-// Los avisos cuentan todo por consola; en los tests es ruido. Quedan a mano los
-// mocks por si un test quiere mirar qué se imprimió (consola.log.mock.calls).
 export const consola = {
   log: mock.method(console, "log", () => {}),
   warn: mock.method(console, "warn", () => {}),
@@ -77,16 +75,12 @@ after(() => {
   rmSync(carpeta, { recursive: true, force: true });
 });
 
-// Deja la base vacía (sin historial, autos, servicios ni avisos) para que cada
-// test arranque de cero: el despachador manda TODO lo vencido, no solo lo del
-// test. El historial va primero porque apunta a autos y servicios.
 export function limpiarBase(): void {
   db.exec(
     "DELETE FROM historial; DELETE FROM avisos; DELETE FROM servicios; DELETE FROM vehiculos;",
   );
 }
 
-// Datos de auto de ejemplo (sin teléfono), para el alta y para editar.
 export const DATOS_AUTO = {
   marca: "Toyota",
   modelo: "Corolla",
@@ -94,12 +88,6 @@ export const DATOS_AUTO = {
   matricula: "SBA1234",
 };
 
-/**
- * Da de alta un auto por el camino real (crearVehiculo: también programa el
- * aviso "entró"), con celular salvo que se pase null y aceptando los mensajes
- * de post-venta salvo que se pase false (como el formulario del alta). Devuelve
- * su id y cómo encontrar el id de cada uno de sus servicios.
- */
 export function crearAuto(
   servicios: TipoServicio[],
   telefono: string | null = "099 123 456",
@@ -129,31 +117,22 @@ export interface FilaAviso {
   enviado_en: string | null;
 }
 
-// La fila del aviso `tipo` del auto, o undefined si nunca se programó.
 export function leerAviso(vehiculoId: number, tipo: TipoAviso): FilaAviso | undefined {
   return db
     .prepare("SELECT * FROM avisos WHERE vehiculo_id = ? AND tipo = ?")
     .get(vehiculoId, tipo) as FilaAviso | undefined;
 }
 
-// Todas las filas de la cola, en orden (para comparar "antes" y "después").
 export function leerAvisos(): FilaAviso[] {
   return db.prepare("SELECT * FROM avisos ORDER BY id").all() as FilaAviso[];
 }
 
-// Adelanta el reloj de los pendientes: los que esperan un reintento quedan
-// vencidos, para que la próxima pasada del despachador los tome ya.
 export function vencerPendientes(): void {
   db.prepare(
     "UPDATE avisos SET enviar_en = datetime('now', '-1 minute') WHERE estado = 'pendiente'",
   ).run();
 }
 
-/**
- * Envío de mentira: anota lo que "manda" en `enviados`. Si se pasa `falla`, en
- * cada envío tira el error que devuelva (si devuelve undefined, el envío sale).
- * Sin `falla`, cada llamada a `enviar` queda en `enviados`.
- */
 export function enviadorFalso(
   falla?: (telefono: string) => Error | undefined,
 ): Enviador & { enviados: { telefono: string; texto: string }[] } {

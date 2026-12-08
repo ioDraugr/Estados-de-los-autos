@@ -10,10 +10,6 @@ const Reportes = lazy(() =>
   import("./pages/Reportes").then((m) => ({ default: m.Reportes })),
 );
 
-// Cuatro roles: /display (clientes), /admin (vendedores), /taller (trabajadores,
-// solo cambian estados) y /reportes (el dueño, con su PIN propio; a propósito
-// no hay ningún link a ella desde las otras vistas). Tiempo real por Socket.IO
-// en las vistas que lo necesitan.
 export default function App() {
   return (
     <BrowserRouter>

@@ -1,13 +1,9 @@
-// Diálogo de confirmación propio de /admin (reemplaza a confirm()). Accesible:
-// role="dialog" + aria-modal, el foco entra en "Cancelar" (lo seguro) y queda
-// atrapado adentro, Escape o tocar el fondo cancelan, y al cerrar el foco vuelve
-// a donde estaba.
 import { useEffect, useId, useRef } from "react";
 
 interface Props {
   titulo: string;
   texto: string;
-  confirmar: string; // texto del botón de confirmar (ej. "Retirar auto")
+  confirmar: string;
   ocupado: boolean;
   onConfirmar: () => void;
   onCancelar: () => void;

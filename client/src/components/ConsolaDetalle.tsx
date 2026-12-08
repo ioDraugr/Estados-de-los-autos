@@ -1,5 +1,3 @@
-// Detalle del auto elegido en /admin: datos completos, servicios con conos y
-// selector de estado, agregar/quitar servicios, Editar y Retirar.
 import {
   AREAS,
   COLOR_AREA,

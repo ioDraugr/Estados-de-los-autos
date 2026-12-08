@@ -1,14 +1,3 @@
-// Formulario de auto, en modal. Sirve para el alta (elige los servicios
-// iniciales) y para editar los datos de un auto ya cargado (sin tocar sus
-// servicios: eso se hace desde la tarjeta). Sin <form> submit: onClick/onChange.
-// El celular es opcional: si se carga, el server lo valida (un error vuelve como
-// mensaje en /admin, igual que los demás datos). Abajo, el interruptor "Acepta
-// recibir mensajes por WhatsApp" (post-venta): en el alta arranca prendido; al
-// editar muestra lo guardado.
-// Se ve como una hoja oscura (tema de la consola de /admin, solo se usa ahí)
-// sobre la lista oscurecida: los campos con etiqueta visible arriba y borde
-// propio (la etiqueta larga del celular entra en el celular y en la tablet) y
-// los servicios con un interruptor cada uno.
 import { useState } from "react";
 import type { DatosVehiculo } from "../api";
 import { AREAS, COLOR_AREA, NOMBRE_AREA, celularLocal } from "../dominio";
@@ -16,12 +5,8 @@ import { AVISO_ERROR, BOTON_MARCA, BOTON_SUAVE } from "../tema";
 import type { TipoServicio, Vehiculo } from "../types";
 import { Cono } from "./Cono";
 
-// Grupo claro redondeado con borde suave.
 const GRUPO = "overflow-hidden rounded-2xl border border-linea bg-crema-alta";
 
-// Interruptor (solo el dibujo): verde con la perilla a la derecha si está
-// prendido; gris con la perilla a la izquierda si no. Va dentro de un
-// <button role="switch"> que ocupa toda la fila.
 function Pista({ prendido }: { prendido: boolean }) {
   return (
     <span
@@ -43,7 +28,6 @@ function Pista({ prendido }: { prendido: boolean }) {
 
 interface Props {
   modo: "alta" | "edicion";
-  // Al editar llega el auto tal como lo manda la API (telefono puede ser null).
   inicial?: Pick<
     Vehiculo,
     "marca" | "modelo" | "color" | "matricula" | "telefono" | "acepta_whatsapp"
@@ -74,14 +58,11 @@ export function FormVehiculo({
   const [servicios, setServicios] = useState<TipoServicio[]>([]);
 
   const esAlta = modo === "alta";
-  // Alta: prendido (lo habitual es que acepte). Edición: lo guardado.
   const [aceptaWhatsapp, setAceptaWhatsapp] = useState(
     esAlta ? true : (inicial?.acepta_whatsapp ?? false),
   );
-  // El celular no cuenta: es opcional.
   const datosCompletos =
     marca.trim() && modelo.trim() && color.trim() && matricula.trim();
-  // En alta hace falta al menos un servicio; en edición no se tocan.
   const listo = datosCompletos && (!esAlta || servicios.length > 0);
 
   function alternarServicio(tipo: TipoServicio) {
@@ -106,7 +87,6 @@ export function FormVehiculo({
   }
 
   return (
-    // El fondo oscurece la lista (sin desenfoque); tocarlo cancela.
     <div
       className="fixed inset-0 z-10 flex items-center justify-center bg-tinta/75 p-3 sm:p-4"
       onClick={onCancelar}
@@ -229,7 +209,6 @@ interface CampoProps {
   etiqueta: string;
   valor: string;
   onCambio: (v: string) => void;
-  // "tel" abre el teclado numérico en la tablet.
   tipo?: "text" | "tel";
   placeholder?: string;
 }
@@ -241,8 +220,6 @@ function Campo({
   tipo = "text",
   placeholder,
 }: CampoProps) {
-  // Una fila del grupo: etiqueta siempre visible arriba y el campo abajo, con
-  // borde propio. Al enfocarlo, el borde y el anillo pasan al oro de la marca.
   return (
     <label className="flex flex-col gap-1 border-t border-linea px-4 py-3 first:border-t-0">
       <span className="text-[15px] font-bold text-tinta">{etiqueta}</span>

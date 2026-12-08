@@ -1,5 +1,3 @@
-// Modal de detalle de un auto en /display: estética crema clásica con conos,
-// pastillas de estado de alto contraste y barra de progreso en 3 tramos.
 import type { EstadoServicio, Vehiculo } from "../types";
 import {
   COLOR_AREA,

@@ -1,4 +1,3 @@
-// Modo General de /taller: una tarjeta por auto con todos sus servicios.
 import { useState } from "react";
 import { TARJETA } from "../tema";
 import type { EstadoServicio, Vehiculo } from "../types";

@@ -1,25 +1,3 @@
-// Pantalla "Configuración" de /admin: reemplaza a la lista de autos (la
-// cabecera queda) y se vuelve con "← Volver a los autos". Maestro-detalle,
-// como Ajustes de un teléfono o la cuenta de Google:
-//   - Escritorio (>= lg): a la izquierda la lista de categorías (navegación) y
-//     a la derecha el detalle de la elegida (la primera por defecto).
-//   - Móvil (< lg): primero la lista; al tocar una categoría se ve solo su
-//     detalle, con "‹ Configuración" para volver a la lista.
-// La categoría elegida se guarda en el hash (#seguridad, #respaldos,
-// #showroom…) para que sobreviva a una recarga; se escribe con replaceState,
-// así no toca al router.
-// Categorías:
-//   - Seguridad: el PIN de acceso (CambiarPin.tsx),
-//   - Respaldos: cuándo fue el último, cuántos hay y "Hacer backup ahora",
-//   - Una por grupo de ajustes (showroom, cuidados del aviso de "listo",
-//     post-venta por WhatsApp): se arman solas desde la lista que manda el
-//     server (GET /api/config), así un ajuste nuevo en server/src/ajustes.ts
-//     aparece acá sin tocar esta pantalla (salvo que sea de un tipo o grupo
-//     nuevo: ver CampoAjuste y GRUPOS).
-// Cada categoría es un solo contenedor con filas separadas por líneas finas:
-// título y ayuda a la izquierda, el control a la derecha.
-// Si el PIN de este dispositivo deja de servir (ej. lo cambiaron desde otra
-// tablet), vuelve al login como el resto de /admin.
 import {
   useCallback,
   useEffect,
@@ -58,13 +36,11 @@ import { TituloSeccion } from "./TituloSeccion";
 
 interface Props {
   onVolver: () => void;
-  // Dentro de la ventana flotante: el título y "Cerrar" los pone la ventana.
   enVentana?: boolean;
   // Tiene que ser estable (useCallback): la carga depende de él.
   onNoAutorizado: () => void;
 }
 
-// Una categoría de la lista de la izquierda.
 interface Categoria {
   id: string;
   titulo: string;
@@ -72,8 +48,6 @@ interface Categoria {
   contenido: ReactNode;
 }
 
-// ¿Pantalla de escritorio (>= lg, 1024px)? Decide si se ve lista + detalle a
-// la vez o una cosa por vez.
 const ESCRITORIO = "(min-width: 1024px)";
 
 function useEsEscritorio(): boolean {
@@ -95,7 +69,6 @@ function hashActual(): string | null {
 export function Configuracion({ onVolver, onNoAutorizado, enVentana = false }: Props) {
   const [datos, setDatos] = useState<DatosConfig | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Categoría elegida (id). En móvil null = se ve la lista.
   const [elegida, setElegida] = useState<string | null>(hashActual);
   const escritorio = useEsEscritorio();
 
@@ -113,7 +86,6 @@ export function Configuracion({ onVolver, onNoAutorizado, enVentana = false }: P
     cargar();
   }, [cargar]);
 
-  // Si alguien cambia el hash a mano o con atrás/adelante, seguirlo.
   useEffect(() => {
     const alCambiar = () => setElegida(hashActual());
     window.addEventListener("hashchange", alCambiar);
@@ -167,14 +139,10 @@ export function Configuracion({ onVolver, onNoAutorizado, enVentana = false }: P
       ]
     : [];
 
-  // Un hash que no corresponde a ninguna categoría se ignora. En escritorio
-  // siempre hay una elegida (la primera por defecto).
   const hayElegida = categorias.some((c) => c.id === elegida);
   const actual = hayElegida ? elegida : escritorio ? (categorias[0]?.id ?? null) : null;
   const categoria = categorias.find((c) => c.id === actual);
 
-  // En móvil, con una categoría abierta, el título general no hace falta: el
-  // botón "‹ Configuración" y el título de la categoría ocupan su lugar.
   const verCabecera = !enVentana && (escritorio || !categoria);
 
   return (
@@ -277,8 +245,6 @@ export function Configuracion({ onVolver, onNoAutorizado, enVentana = false }: P
   );
 }
 
-// --- Backups ---
-
 interface BackupsProps {
   estado: EstadoBackups;
   onEstado: (estado: EstadoBackups) => void;
@@ -321,8 +287,6 @@ function Backups({ estado, onEstado, onNoAutorizado }: BackupsProps) {
         ayuda={<span className="break-all">{estado.carpeta}</span>}
       />
 
-      {/* El error de recién (el del botón) le gana al del último intento que
-          vino con los datos: es más nuevo. */}
       {(error || ultimoError || listo) && (
         <div className="px-4 py-4 sm:px-5">
           {error ? (
@@ -361,7 +325,6 @@ function Backups({ estado, onEstado, onNoAutorizado }: BackupsProps) {
   );
 }
 
-// Una fila del grupo: etiqueta a la izquierda y el dato a la derecha.
 function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   return (
     <div className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 sm:px-5">
@@ -371,21 +334,14 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
   );
 }
 
-// --- Ajustes ---
-
 interface Grupo {
   id: string;
   titulo: string;
   ayuda?: string;
-  // Lo que se ve después de guardar un ajuste del grupo.
   guardado: string;
-  // Lo que se lee en un texto vacío (si en el grupo vacío vale algo).
   vacio?: string;
 }
 
-// Una categoría por grupo, en este orden (después de Seguridad y Respaldos).
-// Un ajuste de un grupo que este front no conoce (server más nuevo) no se
-// muestra.
 const GRUPOS: Grupo[] = [
   {
     id: "showroom",
@@ -443,10 +399,6 @@ interface CampoProps<A extends Ajuste> {
   onNoAutorizado: () => void;
 }
 
-// Un campo por tipo de ajuste: cada uno es una fila del contenedor. Para sumar
-// un tipo: agregarlo a `Ajuste` en types.ts y acá su caso, con su propio campo
-// (el guardado es el mismo: PATCH /api/config con { clave: valor }, ver
-// useGuardar).
 function CampoAjuste({ ajuste, ...resto }: CampoProps<Ajuste>) {
   switch (ajuste.tipo) {
     case "entero":
@@ -463,8 +415,6 @@ function CampoAjuste({ ajuste, ...resto }: CampoProps<Ajuste>) {
   }
 }
 
-// Guardar un ajuste: manda { clave: valor }, recibe la configuración ya
-// actualizada y lleva el "Guardando…", el error y el "Guardado".
 function useGuardar(
   clave: string,
   onGuardado: (datos: DatosConfig) => void,
@@ -490,7 +440,6 @@ function useGuardar(
     }
   }
 
-  // Al tocar el campo, el error y el "Guardado" de antes ya no aplican.
   function limpiar() {
     setError(null);
     setListo(false);
@@ -499,7 +448,6 @@ function useGuardar(
   return { guardando, error, listo, guardar, limpiar };
 }
 
-// Error y "Guardado" debajo de un campo.
 function Resultado({
   error,
   listo,
@@ -516,8 +464,6 @@ function Resultado({
   return null;
 }
 
-// Ajuste entero: "−" / valor / "+" entre min y max, y "Guardar" que se
-// habilita solo si el valor cambió. Todo a la derecha de la fila.
 function CampoEntero({
   ajuste,
   textoGuardado,
@@ -590,9 +536,6 @@ function CampoEntero({
   );
 }
 
-// Ajuste sí/no: toda la fila es el interruptor y se guarda al tocarla (no hay
-// "Guardar": es un solo toque, como en el teléfono). El estado se lee también
-// como texto ("Activado" / "Desactivado").
 function CampoBooleano({
   ajuste,
   textoGuardado,
@@ -630,10 +573,6 @@ function CampoBooleano({
   );
 }
 
-// Ajuste de texto: un mensaje (varias líneas) o un link (una línea), con el
-// largo a la vista y "Guardar" que se habilita solo si cambió y se puede
-// guardar. Los espacios de las puntas no cuentan (el server los saca al guardar).
-// "Usar el de fábrica" vuelve a poner el texto inicial (falta guardarlo).
 function CampoTexto({
   ajuste,
   textoGuardado,
@@ -722,9 +661,6 @@ function CampoTexto({
   );
 }
 
-// Ajuste lista (las frases de la bienvenida): una fila por frase con su
-// "Quitar", y abajo un campo + "Agregar". Los cambios quedan acá hasta tocar
-// "Guardar" (que se habilita solo si la lista cambió), como en los otros campos.
 function CampoLista({
   ajuste,
   textoGuardado,
@@ -740,7 +676,6 @@ function CampoLista({
     onNoAutorizado,
   );
 
-  // Como la guarda el server: una sola línea, sin espacios de más.
   const limpia = nueva.replace(/\s+/g, " ").trim();
   const largoOk = limpia.length <= ajuste.maxLargo;
   const hayLugar = frases.length < ajuste.maxCantidad;
@@ -853,18 +788,12 @@ function CampoLista({
   );
 }
 
-
-// ¿Las dos listas tienen las mismas frases, en el mismo orden?
 function mismasFrases(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((frase, i) => frase === b[i]);
 }
 
-// --- Formatos ---
-
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 
-// Fecha amigable, en la hora local de este dispositivo: "Hoy a las 14:03",
-// "Ayer a las 09:10" o "lun 22/09 a las 18:00".
 function cuando(iso: string): string {
   const fecha = new Date(iso);
   const hora = `${dosCifras(fecha.getHours())}:${dosCifras(fecha.getMinutes())}`;
@@ -881,7 +810,6 @@ function cuando(iso: string): string {
   return `${DIAS[fecha.getDay()]} ${fechaCorta} a las ${hora}`;
 }
 
-// "840 KB" o "2,3 MB".
 function tamano(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;

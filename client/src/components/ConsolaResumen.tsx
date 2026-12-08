@@ -1,5 +1,3 @@
-// Franja de contadores de /admin: tarjetas claras redondeadas con sombra suave.
-// Cada tarjeta filtra la lista por ese estado.
 import { TARJETA } from "../tema";
 import type { FiltroEstado } from "./consola";
 

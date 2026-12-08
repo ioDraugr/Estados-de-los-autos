@@ -1,5 +1,3 @@
-// Máquina de estados de los avisos por WhatsApp (avisos.ts), contra una base
-// descartable y con envíos de mentira (ver ayudas.ts).
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import {
@@ -23,7 +21,6 @@ import {
 } from "./ayudas.js";
 import type { TipoServicio } from "../src/tipos.js";
 
-// Los campos que dicen si un aviso quedó listo para otra ronda de intentos.
 function resumen(vehiculoId: number, tipo: "ingreso" | "en_proceso" | "listo") {
   const aviso = leerAviso(vehiculoId, tipo);
   return aviso && {
@@ -41,7 +38,6 @@ describe("aviso fallido", () => {
     const polarizado = auto.servicio("polarizado");
     cambiarEstado(polarizado, "en_proceso");
 
-    // Cinco pasadas con el envío caído: el aviso (y el de "entró") quedan fallidos.
     const caido = enviadorFalso(() => new Error("sin señal"));
     for (let pasada = 0; pasada < 5; pasada++) {
       vencerPendientes();
@@ -54,11 +50,9 @@ describe("aviso fallido", () => {
     });
     assert.equal(resumen(auto.id, "ingreso")?.estado, "fallido");
 
-    // Lo vuelven a "esperando": deja de corresponder, pero fallido no se cancela.
     cambiarEstado(polarizado, "esperando");
     assert.equal(resumen(auto.id, "en_proceso")?.estado, "fallido");
 
-    // Arrancan de nuevo: vuelve a corresponder y se programa de cero.
     cambiarEstado(polarizado, "en_proceso");
     assert.deepEqual(resumen(auto.id, "en_proceso"), {
       estado: "pendiente",
@@ -66,14 +60,12 @@ describe("aviso fallido", () => {
       ultimo_error: null,
     });
 
-    // "Entró" no se reprograma nunca: sigue fallido con sus intentos.
     assert.deepEqual(resumen(auto.id, "ingreso"), {
       estado: "fallido",
       intentos: 5,
       ultimo_error: "sin señal",
     });
 
-    // Con el envío andando, sale solo el "ya arrancamos".
     const andando = enviadorFalso();
     await despacharPendientes(andando);
     assert.equal(resumen(auto.id, "en_proceso")?.estado, "enviado");
@@ -113,8 +105,6 @@ describe("aviso fallido", () => {
   });
 
   test("con la condición todavía cierta, otro cambio de servicios también lo reprograma", async () => {
-    // Decisión documentada en evaluarAvisos: no se distingue "volvió a cumplirse"
-    // de "sigue cumpliéndose"; cualquier cambio que la deja cierta da otra ronda.
     const auto = crearAuto(["instalacion", "polarizado"]);
     cambiarEstado(auto.servicio("instalacion"), "en_proceso");
     await despacharPendientes(enviadorFalso(() => new ErrorDefinitivo("sin WhatsApp")));
@@ -173,7 +163,7 @@ describe("programar y cancelar", () => {
 
   test("si todo se termina antes del envío, sale solo 'listo' y 'en_proceso' queda cancelado", async () => {
     const auto = crearAuto(["instalacion", "polarizado"]);
-    await despacharPendientes(enviadorFalso()); // sale el "entró"
+    await despacharPendientes(enviadorFalso());
 
     cambiarEstado(auto.servicio("instalacion"), "en_proceso");
     cambiarEstado(auto.servicio("instalacion"), "terminado");
@@ -191,7 +181,7 @@ describe("programar y cancelar", () => {
     const auto = crearAuto(["vitrificado"]);
     const vitrificado = auto.servicio("vitrificado");
     cambiarEstado(vitrificado, "terminado");
-    await despacharPendientes(enviadorFalso()); // salen "entró" y "listo"
+    await despacharPendientes(enviadorFalso());
     const enviado = leerAviso(auto.id, "listo");
     assert.equal(enviado?.estado, "enviado");
 
@@ -230,7 +220,6 @@ describe("programar y cancelar", () => {
     // `envio` se sigue usando abajo.
     assert.equal(envio.enviados.length, 0);
 
-    // Cargar el celular solo no alcanza: hace falta un cambio de servicios.
     editarVehiculo(auto.id, { ...DATOS_AUTO, telefono: "099 123 456" });
     assert.equal(leerAviso(auto.id, "en_proceso")?.estado, "sin_telefono");
     cambiarEstado(polarizado, "esperando");
@@ -239,7 +228,6 @@ describe("programar y cancelar", () => {
 
     await despacharPendientes(envio);
     assert.equal(leerAviso(auto.id, "en_proceso")?.estado, "enviado");
-    // "Entró" no se reprograma nunca.
     assert.equal(leerAviso(auto.id, "ingreso")?.estado, "sin_telefono");
     assert.deepEqual(
       envio.enviados.map((e) => e.telefono),
@@ -260,7 +248,6 @@ describe("despachador", () => {
       intentos: 1,
       ultimo_error: "sin señal",
     });
-    // enviar_en se corrió 60 s (la base guarda segundos enteros).
     const { segundos } = db
       .prepare(
         `SELECT (julianday(enviar_en) - julianday('now')) * 86400 AS segundos
@@ -300,7 +287,7 @@ describe("despachador", () => {
 
   test("al vencer vuelve a mirar el auto: si ya no corresponde, se cancela", async () => {
     const auto = crearAuto(["polarizado"]);
-    await despacharPendientes(enviadorFalso()); // sale el "entró"
+    await despacharPendientes(enviadorFalso());
     cambiarEstado(auto.servicio("polarizado"), "en_proceso");
 
     // El servicio vuelve a "esperando" por fuera de cambiarEstado, sin pasar por
@@ -359,7 +346,6 @@ describe("envío no listo", () => {
 });
 
 describe("cuidados en el aviso de listo", () => {
-  // Textos cortos y conocidos, para comparar el mensaje entero.
   beforeEach(() => {
     limpiarBase();
     guardarAjustes({
@@ -371,8 +357,6 @@ describe("cuidados en el aviso de listo", () => {
 
   const SALUDO = "¡Tu Toyota Corolla está listo! Ya podés pasar a buscarlo por ML Center.";
 
-  // Termina todos los servicios del auto y manda lo vencido; devuelve los
-  // textos que salieron con "está listo".
   async function mandarListo(auto: ReturnType<typeof crearAuto>, tipos: TipoServicio[]) {
     for (const tipo of tipos) cambiarEstado(auto.servicio(tipo), "terminado");
     const envio = enviadorFalso();
@@ -388,8 +372,6 @@ describe("cuidados en el aviso de listo", () => {
   });
 
   test("con los tres, sale UN solo mensaje con los tres bloques en orden fijo", async () => {
-    // Cargados en otro orden a propósito: el mensaje sigue instalación,
-    // polarizado, vitrificado.
     const tipos: TipoServicio[] = ["vitrificado", "instalacion", "polarizado"];
     const auto = crearAuto(tipos);
     assert.deepEqual(await mandarListo(auto, tipos), [
@@ -420,7 +402,6 @@ describe("cuidados en el aviso de listo", () => {
       `${SALUDO}\n\nCuidados del vitrificado:\nNo lo laves por 7 días.`,
     ]);
 
-    // Todos vacíos: queda el saludo solo, sin líneas en blanco al final.
     guardarAjustes({ cuidados_vitrificado: "" });
     const otro = crearAuto(["instalacion", "vitrificado"]);
     assert.deepEqual(await mandarListo(otro, ["instalacion", "vitrificado"]), [SALUDO]);

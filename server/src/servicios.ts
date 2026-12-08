@@ -1,4 +1,3 @@
-// Comandos sobre los servicios de un auto (cambiar estado, agregar, quitar).
 import { evaluarAvisos } from "./avisos.js";
 import { db } from "./db.js";
 import { ErrorValidacion } from "./errores.js";
@@ -17,32 +16,23 @@ export const ESTADOS_SERVICIO: EstadoServicio[] = [
   "terminado",
 ];
 
-// Lo que se lee de un servicio activo antes de cambiarlo o quitarlo.
 interface FilaActiva {
   vehiculo_id: number;
   tipo: TipoServicio;
   estado: EstadoServicio;
 }
 
-/**
- * Cambia el estado de un servicio y marca cuándo se hizo el cambio
- * (actualizado_en), que /display usa para ocultar los terminados hace rato.
- * Después revisa los avisos por WhatsApp del auto ("ya arrancamos" / "listo").
- * Anota el cambio en el historial, salvo que el estado sea el mismo que ya
- * tenía (eso no es un cambio; igual se actualiza la fecha y los avisos).
- */
 export function cambiarEstado(id: number, estado: EstadoServicio): boolean {
   if (!ESTADOS_SERVICIO.includes(estado)) {
     throw new ErrorValidacion("Estado inválido.");
   }
-  // Todo o nada: el cambio de estado, su historial y los avisos que dispara van juntos.
   const cambiar = db.transaction((): boolean => {
     const servicio = db
       .prepare(
         "SELECT vehiculo_id, tipo, estado FROM servicios WHERE id = ? AND eliminado_en IS NULL",
       )
       .get(id) as FilaActiva | undefined;
-    if (!servicio) return false; // no existe o ya estaba quitado
+    if (!servicio) return false;
 
     db.prepare(
       `UPDATE servicios
@@ -65,11 +55,6 @@ export function cambiarEstado(id: number, estado: EstadoServicio): boolean {
   return cambiar();
 }
 
-/**
- * Agrega un servicio a un auto existente (arranca en "esperando"). No toca la
- * fecha de ingreso ni los demás servicios. Rechaza si el auto ya tiene ese
- * servicio activo (no se duplica; se miran solo los no eliminados).
- */
 export function agregarServicio(vehiculoId: number, tipo: TipoServicio): void {
   if (!TIPOS_SERVICIO.includes(tipo)) {
     throw new ErrorValidacion("Tipo de servicio inválido.");
@@ -92,8 +77,6 @@ export function agregarServicio(vehiculoId: number, tipo: TipoServicio): void {
     throw new ErrorValidacion("El auto ya tiene ese servicio.");
   }
 
-  // Un servicio nuevo en "esperando" puede sacarle el "listo" a un auto que
-  // estaba terminado: por eso se revisan los avisos.
   db.transaction(() => {
     const { lastInsertRowid } = db
       .prepare(
@@ -111,18 +94,13 @@ export function agregarServicio(vehiculoId: number, tipo: TipoServicio): void {
   })();
 }
 
-/**
- * Quita un servicio (soft delete): se marca con fecha y desaparece de las vistas,
- * pero la fila queda como historial. Rechaza si es el último servicio activo del
- * auto: un auto no puede quedar sin servicios (si terminó, se retira el auto).
- */
 export function quitarServicio(id: number): boolean {
   const servicio = db
     .prepare(
       "SELECT vehiculo_id, tipo, estado FROM servicios WHERE id = ? AND eliminado_en IS NULL",
     )
     .get(id) as FilaActiva | undefined;
-  if (!servicio) return false; // no existe o ya estaba quitado
+  if (!servicio) return false;
 
   const { activos } = db
     .prepare(
@@ -136,13 +114,10 @@ export function quitarServicio(id: number): boolean {
     );
   }
 
-  // Quitar el único servicio que faltaba (o el que estaba en proceso) cambia
-  // qué avisos corresponden: por eso se revisan.
   db.transaction(() => {
     db.prepare(
       "UPDATE servicios SET eliminado_en = datetime('now') WHERE id = ?",
     ).run(id);
-    // Se anota en qué estado estaba cuando lo quitaron (estado_nuevo queda NULL).
     registrarEvento({
       vehiculoId: servicio.vehiculo_id,
       evento: "servicio_quitado",

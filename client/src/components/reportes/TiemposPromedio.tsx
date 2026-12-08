@@ -1,5 +1,3 @@
-// Tiempo promedio de cada servicio (de "en proceso" a "terminado"): una fila
-// por área con su cono, barra proporcional, duración y cantidad de muestras.
 import { COLOR_AREA, NOMBRE_AREA, formatearDuracion } from "../../dominio";
 import type { TipoServicio } from "../../types";
 import { Cono } from "../Cono";

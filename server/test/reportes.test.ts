@@ -1,8 +1,3 @@
-// Reportes para el dueño: su PIN propio (auth.ts), las rutas de /reportes
-// (rutaReportes.ts) y las métricas (reportes.ts), contra una base descartable
-// (ver ayudas.ts). El historial de cada auto se reescribe a mano con fechas
-// fijas, así los números no dependen de cuándo corre el test.
-//
 // Hora local: Montevideo (UTC-3 todo el año, sin cambio de horario). Los
 // períodos se arman en hora local y el historial guarda UTC, así que un evento
 // del domingo 23:30 local cae el lunes en UTC: los bordes se prueban con eso.
@@ -43,7 +38,6 @@ function sinPinDueno(): void {
   db.prepare("UPDATE config SET valor = ? WHERE clave = 'pin'").run(PIN_ADMIN);
 }
 
-// "AAAA-MM-DD HH:MM" en hora local => texto UTC, como historial.fecha.
 function utc(local: string): string {
   const [dia, hora] = local.split(" ");
   const [anio, mes, d] = dia.split("-").map(Number);
@@ -51,17 +45,10 @@ function utc(local: string): string {
   return new Date(anio, mes - 1, d, h, m).toISOString().slice(0, 19).replace("T", " ");
 }
 
-// Un paso del historial de un servicio: cambio de estado o quitarlo. `en` va en
-// UTC (texto de historial.fecha).
 type Paso =
   | { tipo: TipoServicio; estado: EstadoServicio; en: string }
   | { tipo: TipoServicio; quitado: true; en: string };
 
-/**
- * Da de alta un auto con los servicios que aparecen en `pasos` y le reescribe
- * el historial: ingreso y servicios agregados en `ingreso` (UTC), y después
- * cada paso, en orden. Devuelve el id del auto.
- */
 function autoConHistorial(ingreso: string, pasos: Paso[], matricula = "SBA 1234"): number {
   const tipos = [...new Set(pasos.map((p) => p.tipo))];
   const id = crearVehiculo({ ...DATOS_AUTO, matricula, telefono: null }, tipos);
@@ -103,7 +90,6 @@ function autoConHistorial(ingreso: string, pasos: Paso[], matricula = "SBA 1234"
   return id;
 }
 
-// Llama al middleware con un pedido de mentira que trae `headers`.
 function pasarPor(
   ip: string,
   headers: Record<string, string>,
@@ -156,7 +142,6 @@ describe("PIN del dueño (auth.ts)", () => {
     assert.equal(hayPinReportes(), true);
     assert.equal(obtenerPinReportes(), PIN_DUENO);
 
-    // Ya existe: no se pisa.
     assert.equal(crearPinReportes("9999"), false);
     assert.equal(obtenerPinReportes(), PIN_DUENO);
   });
@@ -176,9 +161,7 @@ describe("PIN del dueño (auth.ts)", () => {
       cuerpo: { error: "PIN inválido" },
       siguio: false,
     });
-    // El de /admin en su header de siempre tampoco sirve.
     assert.equal(pasarPor(ip, { "x-pin": PIN_ADMIN }).siguio, false);
-    // Y el del dueño no abre /admin.
     assert.equal(verificarPin(ip, PIN_DUENO)?.status, 401);
   });
 
@@ -190,7 +173,6 @@ describe("PIN del dueño (auth.ts)", () => {
     assert.equal(verificarPinReportes(ip, "0000")?.status, 429);
     assert.equal(verificarPinReportes(ip, PIN_DUENO)?.status, 429);
     assert.equal(verificarPin(ip, PIN_ADMIN), null);
-    // El login con el PIN bien pone la cuenta en cero (otra IP, sin bloqueo).
     const otra = `${ip}-login`;
     for (let i = 1; i < MAX_FALLIDOS; i++) verificarPinReportes(otra, "0000");
     assert.equal(verificarPinReportes(otra, PIN_DUENO, { reiniciarFallos: true }), null);
@@ -228,8 +210,6 @@ describe("rutas de /reportes (HTTP)", () => {
   let base = "";
   let cerrar: () => void = () => {};
 
-  // Solo el router, en un server descartable en un puerto libre, con el
-  // express.json() que en index.ts va delante.
   before(async () => {
     const app = express();
     app.use(express.json());
@@ -316,7 +296,6 @@ describe("rutas de /reportes (HTTP)", () => {
     const cambiar = (headers: Record<string, string>, actual: string, nuevo: string) =>
       pedir("/api/reportes/pin/cambiar", { metodo: "POST", headers, cuerpo: { actual, nuevo } });
 
-    // Con el PIN de /admin no se entra.
     assert.equal((await cambiar({ "x-pin": PIN_ADMIN }, PIN_DUENO, "2468")).status, 401);
     const mal = await cambiar({ "x-pin-reportes": PIN_DUENO }, "0000", "2468");
     assert.equal(mal.status, 401);
@@ -332,16 +311,13 @@ describe("rutas de /reportes (HTTP)", () => {
 describe("reporte (reportes.ts)", () => {
   beforeEach(limpiarBase);
 
-  // Semana del lunes 28 sep al domingo 4 oct de 2026.
   function armarSemana() {
-    // A: el polarizado vuelve atrás y re-termina: cuenta una vez, con la última vuelta (90 min).
     const a = autoConHistorial(utc("2026-09-28 09:00"), [
       { tipo: "polarizado", estado: "en_proceso", en: utc("2026-09-28 10:00") },
       { tipo: "polarizado", estado: "terminado", en: utc("2026-09-28 12:00") },
       { tipo: "polarizado", estado: "en_proceso", en: utc("2026-09-29 08:00") },
       { tipo: "polarizado", estado: "terminado", en: utc("2026-09-29 09:30") },
     ]);
-    // B: el vitrificado se terminó pero lo quitaron: no cuenta para nada.
     const b = autoConHistorial(
       utc("2026-09-30 08:00"),
       [
@@ -353,7 +329,6 @@ describe("reporte (reportes.ts)", () => {
       ],
       "SCD 4589",
     );
-    // C: terminó el polarizado (60 min) pero la instalación sigue: atendido, no terminado.
     const c = autoConHistorial(
       utc("2026-10-01 08:00"),
       [
@@ -400,7 +375,6 @@ describe("reporte (reportes.ts)", () => {
       { tipo: "polarizado", minutosPromedio: 75, muestras: 2 },
       { tipo: "vitrificado", minutosPromedio: null, muestras: 0 },
     ]);
-    // C no terminó: no está. A: 24 h 30 min desde el ingreso; B: 6 h.
     assert.deepEqual(reporte.autosQueMasTardaron, [
       {
         id: a,
@@ -431,7 +405,6 @@ describe("reporte (reportes.ts)", () => {
     assert.equal(septiembre.hasta, "2026-09-30");
     assert.equal(septiembre.fechaAnterior, "2026-08-01");
     assert.equal(septiembre.fechaSiguiente, "2026-10-01");
-    // Semanas de lunes a domingo, recortadas al mes (el 1 de septiembre es martes).
     assert.deepEqual(
       septiembre.autosAtendidos.serie.map((b) => [b.etiqueta, b.desde, b.hasta, b.cantidad]),
       [
@@ -454,15 +427,12 @@ describe("reporte (reportes.ts)", () => {
   });
 
   test("borde de semana en hora local (no en UTC)", () => {
-    // Domingo 27 sep 23:59:59 local = lunes 28 02:59:59 UTC: semana anterior.
     autoConHistorial("2026-09-28 01:00:00", [
       { tipo: "polarizado", estado: "terminado", en: "2026-09-28 02:59:59" },
     ]);
-    // Lunes 28 00:00 local = 03:00 UTC: esta semana, el lunes.
     autoConHistorial("2026-09-28 01:00:00", [
       { tipo: "instalacion", estado: "terminado", en: "2026-09-28 03:00:00" },
     ]);
-    // Domingo 4 oct 23:30 local = lunes 5 02:30 UTC: esta semana, el domingo.
     autoConHistorial("2026-10-04 12:00:00", [
       { tipo: "vitrificado", estado: "terminado", en: "2026-10-05 02:30:00" },
     ]);
@@ -471,23 +441,21 @@ describe("reporte (reportes.ts)", () => {
     assert.equal(semana.autosAtendidos.total, 2);
     assert.deepEqual(semana.serviciosPorTipo.map((s) => s.cantidad), [1, 0, 1]);
     const serie = semana.autosAtendidos.serie;
-    assert.equal(serie[0].cantidad, 1); // Lun 28
-    assert.equal(serie[6].cantidad, 1); // Dom 4
+    assert.equal(serie[0].cantidad, 1);
+    assert.equal(serie[6].cantidad, 1);
 
     const anterior = generarReporte("semana", "2026-09-27");
     assert.equal(anterior.desde, "2026-09-21");
     assert.deepEqual(anterior.serviciosPorTipo.map((s) => s.cantidad), [0, 1, 0]);
-    assert.equal(anterior.autosAtendidos.serie[6].cantidad, 1); // Dom 27
+    assert.equal(anterior.autosAtendidos.serie[6].cantidad, 1);
 
     assert.equal(generarReporte("semana", "2026-10-05").autosAtendidos.total, 0);
   });
 
   test("borde de mes en hora local (no en UTC)", () => {
-    // 30 sep 23:00 local = 1 oct 02:00 UTC: septiembre.
     autoConHistorial("2026-09-30 12:00:00", [
       { tipo: "polarizado", estado: "terminado", en: "2026-10-01 02:00:00" },
     ]);
-    // 31 oct 23:00 local = 1 nov 02:00 UTC: octubre.
     autoConHistorial("2026-10-31 12:00:00", [
       { tipo: "vitrificado", estado: "terminado", en: "2026-11-01 02:00:00" },
     ]);
@@ -495,7 +463,6 @@ describe("reporte (reportes.ts)", () => {
     const octubre = generarReporte("mes", "2026-10-10");
     assert.deepEqual(octubre.serviciosPorTipo.map((s) => s.cantidad), [0, 0, 1]);
     assert.equal(octubre.autosAtendidos.serie.at(-1)?.cantidad, 1);
-    // Ingreso 31 oct 09:00 local (12:00 UTC) => terminado 23:00 local: 14 h.
     assert.equal(octubre.autosQueMasTardaron[0]?.minutos, 840);
 
     const septiembre = generarReporte("mes", "2026-09-01");
@@ -509,7 +476,6 @@ describe("reporte (reportes.ts)", () => {
     autoConHistorial(utc("2026-09-29 08:00"), [
       { tipo: "polarizado", estado: "en_proceso", en: utc("2026-09-29 09:00") },
       { tipo: "polarizado", estado: "terminado", en: utc("2026-09-29 10:00") },
-      // Vuelve a esperando y termina directo: la última vuelta no tiene arranque.
       { tipo: "polarizado", estado: "esperando", en: utc("2026-09-29 11:00") },
       { tipo: "polarizado", estado: "terminado", en: utc("2026-09-29 12:00") },
     ]);
@@ -530,7 +496,6 @@ describe("reporte (reportes.ts)", () => {
       { tipo: "instalacion", estado: "en_proceso", en: utc("2026-10-06 09:00") },
       { tipo: "instalacion", estado: "terminado", en: utc("2026-10-06 11:00") },
     ]);
-    // La instalación se agregó la semana siguiente (no en el alta).
     db.prepare(
       "UPDATE historial SET fecha = ? WHERE vehiculo_id = ? AND evento = 'servicio_agregado' AND tipo_servicio = 'instalacion'",
     ).run(utc("2026-10-06 08:00"), id);
@@ -541,7 +506,6 @@ describe("reporte (reportes.ts)", () => {
     ]);
     const segunda = generarReporte("semana", "2026-10-06");
     assert.equal(segunda.autosAtendidos.total, 1);
-    // Ahora terminó todo: desde el ingreso de la semana anterior.
     assert.deepEqual(segunda.autosQueMasTardaron.map((a) => [a.minutos, a.tipos]), [
       [7 * 24 * 60 + 180, ["instalacion", "polarizado"]],
     ]);

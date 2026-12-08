@@ -1,4 +1,3 @@
-// Selector segmentado de los tres estados de un servicio en /admin.
 import type { EstadoServicio } from "../types";
 
 interface Props {

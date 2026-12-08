@@ -1,4 +1,3 @@
-// Primera pantalla de /taller: elegir modo (General o Por sector).
 import type { ReactNode } from "react";
 import { TARJETA } from "../tema";
 import { Flecha } from "./Flecha";

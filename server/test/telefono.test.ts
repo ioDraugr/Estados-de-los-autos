@@ -1,5 +1,3 @@
-// normalizarTelefono (telefono.ts). Módulo puro: se importa directo de ../src y
-// no pasa por ayudas.ts, porque ni telefono.ts ni errores.ts tocan la base.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { ErrorValidacion } from "../src/errores.js";
@@ -31,13 +29,13 @@ describe("normalizarTelefono", () => {
 
   test("lo que no es un celular uruguayo se rechaza con el motivo", () => {
     const invalidos: unknown[] = [
-      "24001234", // fijo de Montevideo: no tiene WhatsApp
+      "24001234",
       "12345",
-      "+54 11 1234 5678", // otro país
+      "+54 11 1234 5678",
       "abc",
-      "0991234567", // un dígito de más
-      "+59809123456", // código de país y además el 0
-      99123456, // número, no texto
+      "0991234567",
+      "+59809123456",
+      99123456,
       { telefono: "099 123 456" },
     ];
     for (const invalido of invalidos) {

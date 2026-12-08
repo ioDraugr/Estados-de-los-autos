@@ -1,5 +1,3 @@
-// Título de sección sobre fondo crema: barrita vertical amarilla de la marca a
-// la izquierda y, opcional, una línea de ayuda debajo.
 interface Props {
   titulo: string;
   ayuda?: string;

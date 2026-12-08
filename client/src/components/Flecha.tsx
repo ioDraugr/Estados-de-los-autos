@@ -1,6 +1,3 @@
-// Flecha (chevron) de la marca. "abajo" invita a bajar/tocar en la bienvenida;
-// "derecha" es el botón redondo de "ver más" de las tarjetas.
-// El tamaño y el color van por className, igual que Cono y LogoML.
 interface Props {
   direccion: "abajo" | "derecha";
   className?: string;

@@ -1,5 +1,3 @@
-// Tarjeta de un trabajo en /taller (modo Por sector): estética crema con cono,
-// acción principal grande (Iniciar / Terminar) y botón discreto para volver atrás.
 import type { CSSProperties } from "react";
 import { COLOR_AREA, NOMBRE_AREA, NOMBRE_ESTADO, autoTerminado } from "../dominio";
 import {

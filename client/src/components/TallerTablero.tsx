@@ -1,5 +1,3 @@
-// Tablero de /taller: tres columnas por estado en pantallas anchas (lg+) y, en
-// tablet vertical o celular, pestañas con contadores que muestran una columna.
 import { useState } from "react";
 import { NOMBRE_AREA, NOMBRE_ESTADO } from "../dominio";
 import { TARJETA } from "../tema";

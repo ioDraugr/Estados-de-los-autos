@@ -1,12 +1,3 @@
-// Vista /taller: para los trabajadores del taller. SOLO cambian el estado de cada
-// servicio (esperando / en proceso / terminado). Sin alta, editar, agregar/quitar
-// servicios ni retirar (eso es /admin).
-//
-// Reusa el login por PIN de /admin (mismo PIN, misma clave de localStorage, así la
-// tablet del taller se loguea una sola vez) y se actualiza en vivo como /display:
-// escucha el evento de Socket.IO y refetchea, con un poll de 30 s de respaldo.
-// Tablero por estado de TRABAJOS (un servicio de un auto), con filtro de área
-// guardado en la tablet y aviso para deshacer el último cambio.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { io } from "socket.io-client";
 import {
@@ -35,29 +26,20 @@ import {
   type Trabajo,
 } from "../components/tallerTablero";
 
-// Pantallas: elegir modo (siempre al entrar, no se guarda), General (tarjeta por
-// auto), elegir sector y el tablero por estado de un sector.
 type Pantalla = "eleccion" | "general" | "sector-eleccion" | "sector";
 
-// Poll de respaldo por si el socket se pierde algún evento.
 const MS_REFRESCO = 30_000;
 
 export function Taller() {
   const [logueado, setLogueado] = useState(() => leerPin() !== null);
   const [vehiculos, setVehiculos] = useState<Vehiculo[]>([]);
   const [cargando, setCargando] = useState(true);
-  // Aviso de arriba: sin conexión (reintentando), o el mensaje de error del
-  // server (ej. 429 por demasiados intentos, que no es un problema de conexión).
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [socketConectado, setSocketConectado] = useState(true);
   const [pantalla, setPantalla] = useState<Pantalla>("eleccion");
-  // Sector del modo "Por sector". Lo guardado solo resalta la opción en la
-  // pantalla de elección de sector.
   const [area, setArea] = useState<TipoServicio | null>(leerArea);
-  // Último servicio tocado: su tarjeta destella un instante.
   const [toque, setToque] = useState<Toque | null>(null);
-  // Último cambio, para ofrecer deshacerlo unos segundos.
   const [deshacer, setDeshacer] = useState<
     (AvisoDeshacer & { servicioId: number; previo: EstadoServicio }) | null
   >(null);
@@ -67,7 +49,6 @@ export function Taller() {
     [vehiculos, area],
   );
 
-  // 401 (PIN viejo) => volver al login, que corta el poll y el socket.
   const cargar = useCallback(async () => {
     try {
       setVehiculos(await obtenerVehiculosAdmin());
@@ -83,7 +64,6 @@ export function Taller() {
     }
   }, []);
 
-  // Datos + tiempo real (mismo patrón que /display). Solo cuando hay sesión.
   useEffect(() => {
     if (!logueado) return;
 
@@ -113,9 +93,6 @@ export function Taller() {
     return () => clearTimeout(id);
   }, [claveToque]);
 
-  // Cambia el estado de un servicio. El evento del server hace que el cambio
-  // (propio y de otras tablets) aparezca solo; igual refetcheamos por las dudas.
-  // Devuelve si salió bien.
   async function aplicar(servicioId: number, estado: EstadoServicio) {
     setOcupado(true);
     try {
@@ -165,7 +142,6 @@ export function Taller() {
     guardarArea(a);
   }
 
-  // Cambiar de pantalla descarta el aviso de deshacer.
   function ir(p: Pantalla) {
     setDeshacer(null);
     setPantalla(p);
@@ -272,8 +248,6 @@ interface Aviso {
   reintentando: boolean;
 }
 
-// Aviso para un error que no es de PIN: el mensaje del server si lo hay (ej.
-// demasiados intentos) o, si no respondió, sin conexión (y reintentando).
 function avisoDeError(e: unknown): Aviso {
   return e instanceof ErrorApi
     ? { texto: e.message, reintentando: false }

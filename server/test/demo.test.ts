@@ -43,7 +43,6 @@ after(() => {
 
 const raiz = fileURLToPath(new URL("..", import.meta.url));
 
-// Segundos que faltan para que venza el aviso (contra la hora de la base).
 function segundosHasta(vehiculoId: number, tipo: string): number {
   const { segundos } = db
     .prepare(
@@ -177,9 +176,6 @@ describe("cronograma de los mensajes", () => {
     assert.ok(Math.abs(segundosHasta(id, "resena") - 45) <= 2);
     assert.ok(Math.abs(segundosHasta(id, "mantenimiento") - 105) <= 2);
 
-    // Todo vencido, en un domingo de madrugada: salen los que corresponden.
-    // (en_proceso se canceló al terminar todo? no: ya se mandaría al vencer; acá
-    // se comprueba que ningún filtro de post-venta frena reseña ni mantenimiento.)
     db.prepare("UPDATE avisos SET enviar_en = datetime('now', '-1 minute') WHERE estado = 'pendiente'").run();
     const enviados: string[] = [];
     await despacharPendientes(
@@ -300,7 +296,6 @@ describe("historial falso para /reportes", () => {
       }
       assert.ok(r.autosQueMasTardaron.length > 0);
     }
-    // Rangos creíbles por área (min): polarizado 60-150, instalación 120-270, vitrificado 240-480.
     const rangos = { polarizado: [60, 150], instalacion: [120, 270], vitrificado: [240, 480] } as const;
     for (const t of generarReporte("mes", mesPasado).tiempoPromedioPorTipo) {
       const [min, max] = rangos[t.tipo];

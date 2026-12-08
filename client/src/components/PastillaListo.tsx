@@ -1,6 +1,3 @@
-// Pastilla "Listo" de un auto con todos sus servicios terminados, para las
-// tarjetas claras de /taller y /admin: cápsula verde con un tilde adelante.
-// El tamaño de letra y el alto van por className.
 import { PASTILLA_LISTO } from "../tema";
 
 interface Props {

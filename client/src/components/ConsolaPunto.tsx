@@ -1,6 +1,3 @@
-// Punto de color de un área (rojo / azul / amarillo) en la consola de /admin.
-// Con `estado`: esperando = aro vacío, en proceso = lleno, terminado = lleno
-// con tilde. El estado además siempre se escribe en texto al lado.
 import { COLOR_AREA_OSCURO } from "../dominio";
 import type { EstadoServicio, TipoServicio } from "../types";
 

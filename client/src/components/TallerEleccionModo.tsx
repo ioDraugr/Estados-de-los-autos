@@ -1,5 +1,8 @@
-// Primera pantalla de /taller (siempre, no se guarda): elegir el modo.
+// Primera pantalla de /taller: elegir modo (General o Por sector).
 import type { ReactNode } from "react";
+import { TARJETA } from "../tema";
+import { Flecha } from "./Flecha";
+import { TituloSeccion } from "./TituloSeccion";
 
 export type Modo = "general" | "sector";
 
@@ -7,7 +10,7 @@ interface Props {
   onElegir: (m: Modo) => void;
 }
 
-const ICONO = "h-12 w-12 shrink-0 text-con-texto";
+const ICONO = "h-12 w-12 shrink-0 text-tinta";
 
 const MODOS: {
   modo: Modo;
@@ -53,9 +56,9 @@ const MODOS: {
         aria-hidden="true"
         className={ICONO}
       >
-        <rect x="6" y="6" width="15" height="15" rx="2" />
-        <rect x="27" y="6" width="15" height="15" rx="2" />
-        <rect x="6" y="27" width="15" height="15" rx="2" />
+        <rect x="6" y="6" width="15" height="15" rx="3" />
+        <rect x="27" y="6" width="15" height="15" rx="3" />
+        <rect x="6" y="27" width="15" height="15" rx="3" />
         <path d="M27 34.5h15M34.5 27v15" />
       </svg>
     ),
@@ -64,27 +67,38 @@ const MODOS: {
 
 export function TallerEleccionModo({ onElegir }: Props) {
   return (
-    <div className="flex flex-col gap-5">
-      <h2 className="text-2xl font-light tracking-[-0.02em] text-con-texto sm:text-3xl">
-        ¿Cómo querés ver el taller?
-      </h2>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-6">
+      <TituloSeccion
+        titulo="¿Cómo querés ver el taller?"
+        ayuda="Elegí la vista que te resulte más cómoda para trabajar."
+      />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {MODOS.map(({ modo, etiqueta, titulo, ayuda, icono }) => (
           <button
             key={modo}
             type="button"
             onClick={() => onElegir(modo)}
-            className="con-foco flex min-h-52 flex-col items-start justify-between gap-6 rounded-sm border border-con-borde-fuerte bg-con-sup p-6 text-left transition-[transform,background-color] duration-150 hover:bg-con-sup2 active:scale-[0.98]"
+            className={`group con-foco flex min-h-56 flex-col items-start justify-between gap-6 p-7 text-left transition duration-200 hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(14,14,14,0.1)] active:scale-[0.98] ${TARJETA}`}
           >
-            {icono}
+            <div className="flex w-full items-center justify-between gap-4">
+              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-arena">
+                {icono}
+              </span>
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-marca-suave text-tinta transition group-hover:translate-x-0.5 group-hover:bg-marca"
+              >
+                <Flecha direccion="derecha" className="h-5 w-5" />
+              </span>
+            </div>
             <span className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs font-medium tracking-[0.12em] text-con-suave uppercase">
+              <span className="text-xs font-bold tracking-wider text-tinta-suave uppercase">
                 {etiqueta}
               </span>
-              <span className="text-4xl leading-none font-light tracking-[-0.03em] text-con-texto">
+              <span className="text-3xl leading-none font-black tracking-tight text-tinta sm:text-4xl">
                 {titulo}
               </span>
-              <span className="text-lg text-con-suave">{ayuda}</span>
+              <span className="text-lg text-tinta-suave">{ayuda}</span>
             </span>
           </button>
         ))}

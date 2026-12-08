@@ -193,7 +193,7 @@ export function Taller() {
   const enVivo = socketConectado && !aviso?.reintentando;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-con-fondo tracking-[-0.01em] text-con-texto">
+    <div className="flex min-h-dvh flex-col bg-crema text-tinta">
       <TallerCabecera
         enVivo={enVivo}
         onSalir={salir}
@@ -203,18 +203,18 @@ export function Taller() {
       />
 
       {/* Espacio abajo: el aviso de deshacer no tapa las acciones. */}
-      <main className="flex flex-col gap-4 px-3 pt-4 pb-32 sm:px-6 sm:pt-6">
+      <main className="flex flex-col gap-5 px-4 pt-6 pb-32 sm:px-8 sm:pt-8 lg:px-12">
         {aviso && !aviso.reintentando && (
           <p
             role="alert"
-            className="rounded-sm border border-con-peligro/60 bg-con-peligro/10 px-4 py-3 text-lg font-medium text-[#8f1d17]"
+            className="rounded-2xl border border-peligro/40 bg-[#fee2e2] px-4 py-3 text-lg font-bold text-peligro"
           >
             {aviso.texto}
           </p>
         )}
 
         {/* key: cada pantalla entra con su fade + deslizamiento corto. */}
-        <div key={pantalla} className="con-anim-entrada flex flex-col gap-4">
+        <div key={pantalla} className="con-anim-entrada flex flex-col gap-5">
           {pantalla === "eleccion" ? (
             <TallerEleccionModo
               onElegir={(m) =>
@@ -222,7 +222,7 @@ export function Taller() {
               }
             />
           ) : cargando ? (
-            <p className="p-10 text-center text-xl text-con-suave sm:p-16">
+            <p className="p-10 text-center text-xl text-tinta-suave sm:p-16">
               Cargando…
             </p>
           ) : pantalla === "general" ? (

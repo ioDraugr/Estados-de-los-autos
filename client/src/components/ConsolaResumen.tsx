@@ -1,5 +1,6 @@
-// Franja de contadores de la consola de /admin. Cada uno es un botón que aplica
-// el filtro de estado correspondiente (el activo lleva aria-pressed).
+// Franja de contadores de /admin: tarjetas claras redondeadas con sombra suave.
+// Cada tarjeta filtra la lista por ese estado.
+import { TARJETA } from "../tema";
 import type { FiltroEstado } from "./consola";
 
 interface Props {
@@ -9,25 +10,17 @@ interface Props {
 }
 
 const ITEMS: { clave: FiltroEstado; etiqueta: string; acento: string }[] = [
-  { clave: "todos", etiqueta: "En el taller", acento: "text-con-texto" },
-  {
-    clave: "en_proceso",
-    etiqueta: "En proceso",
-    acento: "text-con-acento-claro",
-  },
-  { clave: "esperando", etiqueta: "Esperando", acento: "text-con-texto" },
-  {
-    clave: "listo",
-    etiqueta: "Listos para entregar",
-    acento: "text-con-listo-claro",
-  },
+  { clave: "todos", etiqueta: "En el taller", acento: "text-tinta" },
+  { clave: "en_proceso", etiqueta: "En proceso", acento: "text-[#b8860b]" },
+  { clave: "esperando", etiqueta: "Esperando", acento: "text-tinta" },
+  { clave: "listo", etiqueta: "Listos para entregar", acento: "text-listo" },
 ];
 
 export function ConsolaResumen({ conteo, filtro, onFiltro }: Props) {
   return (
     <section
       aria-label="Resumen del taller"
-      className="grid shrink-0 grid-cols-2 gap-2 border-b border-con-borde px-3 py-3 sm:px-6 lg:grid-cols-4"
+      className="grid shrink-0 grid-cols-2 gap-3 px-3 pt-4 pb-2 sm:px-6 lg:grid-cols-4"
     >
       {ITEMS.map(({ clave, etiqueta, acento }) => {
         const activo = filtro === clave;
@@ -37,17 +30,17 @@ export function ConsolaResumen({ conteo, filtro, onFiltro }: Props) {
             type="button"
             aria-pressed={activo}
             onClick={() => onFiltro(clave)}
-            className={`con-foco flex min-h-16 flex-col items-start justify-center rounded-sm border px-4 py-2 text-left transition-colors ${
+            className={`con-foco flex min-h-[76px] flex-col items-start justify-center px-4 py-3 text-left transition ${TARJETA} ${
               activo
-                ? "border-con-acento-claro bg-[#f0f0f2]"
-                : "border-con-borde bg-con-sup hover:bg-con-sup2"
+                ? "border-marca! ring-2 ring-marca/45"
+                : "hover:bg-arena/50"
             }`}
           >
-            <span className="text-[11px] font-medium font-mono tracking-[0.12em] text-con-suave uppercase">
+            <span className="text-xs font-bold tracking-wider text-tinta-suave uppercase">
               {etiqueta}
             </span>
             <span
-              className={`text-4xl leading-none font-light tabular-nums ${acento}`}
+              className={`mt-1 text-3xl leading-none font-black tabular-nums sm:text-4xl ${acento}`}
             >
               {conteo[clave]}
             </span>

@@ -18,12 +18,12 @@ import { LogoML } from "./LogoML";
 const MEDIDA_TECLA =
   "h-[72px] w-[72px] sm:h-20 sm:w-20 bajo:h-[60px] bajo:w-[60px]";
 
-// Foco visible: anillo en marfil con separación, se lee sobre el carbón.
+// Foco visible sobre fondo crema.
 const FOCO =
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-crema";
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta";
 
-// Tecla plana: superficie sólida con borde fino. Al tocarla se aclara.
-const TECLA = `flex ${MEDIDA_TECLA} items-center justify-center rounded-xl border border-crema/25 bg-crema/10 text-3xl font-medium text-crema transition-colors hover:bg-crema/20 active:bg-crema/30 disabled:opacity-40 bajo:text-2xl ${FOCO}`;
+// Tecla clara redondeada con sombra suave, estética Ejemplo.png.
+const TECLA = `flex ${MEDIDA_TECLA} items-center justify-center rounded-2xl border border-linea bg-crema-alta text-3xl font-bold text-tinta shadow-[0_3px_12px_rgba(14,14,14,0.06)] transition hover:bg-arena active:scale-95 disabled:opacity-40 bajo:text-2xl ${FOCO}`;
 
 // Cuántos aros se ven como mínimo (el PIN puede tener hasta 8 dígitos).
 const AROS_MINIMOS = 4;
@@ -127,14 +127,14 @@ export function PinLogin({
   return (
     // En pantallas bajas (celular acostado) el título y los puntitos van a la
     // izquierda y el teclado a la derecha, para que todo entre sin scroll.
-    <div className="flex min-h-full flex-col items-center justify-center bg-tinta px-6 py-8 text-crema bajo:flex-row bajo:gap-14 bajo:py-4">
+    <div className="flex min-h-full flex-col items-center justify-center bg-crema px-6 py-8 text-tinta bajo:flex-row bajo:gap-14 bajo:py-4">
       <div className="flex flex-col items-center">
-        <LogoML className="h-12 w-auto sm:h-[50px]" />
-        <p className="mt-6 text-center text-3xl font-semibold sm:text-[34px] bajo:mt-4">
+        <LogoML className="h-14 w-auto sm:h-16" />
+        <p className="mt-6 text-center text-3xl font-black tracking-tight text-tinta sm:text-[34px] bajo:mt-4">
           {titulo}
         </p>
         {ayuda && (
-          <p className="mt-1.5 max-w-md text-center text-lg text-crema/80">
+          <p className="mt-1.5 max-w-md text-center text-lg text-tinta-suave">
             {ayuda}
           </p>
         )}
@@ -145,27 +145,26 @@ export function PinLogin({
             i < pin.length ? (
               <span
                 key={i}
-                className="h-3.5 w-3.5 rounded-full bg-crema"
+                className="animate-marcar h-4 w-4 rounded-full bg-tinta"
               />
             ) : (
               <span
                 key={i}
-                className="h-3.5 w-3.5 rounded-full border-2 border-crema/70"
+                className="h-4 w-4 rounded-full border-2 border-tinta/30"
               />
             ),
           )}
         </div>
 
-        {/* Mismo lugar para el error: un rojo claro que se lee sobre el oscuro. */}
         {aviso && (
-          <p className="mt-3 max-w-md rounded-lg border border-[#F6B7A9]/60 bg-peligro/30 px-4 py-2 text-center text-lg font-semibold text-[#F6B7A9]">
+          <p className="mt-3 max-w-md rounded-2xl border border-peligro/40 bg-[#fee2e2] px-4 py-2 text-center text-lg font-bold text-peligro">
             {aviso}
           </p>
         )}
         {pie && <div className="mt-4 bajo:mt-3">{pie}</div>}
       </div>
 
-      <div className="mt-7 grid grid-cols-3 justify-items-center gap-x-5 gap-y-4 sm:mt-8 sm:gap-x-7 sm:gap-y-[18px] bajo:mt-0 bajo:gap-x-5 bajo:gap-y-3">
+      <div className="mt-7 grid grid-cols-3 justify-items-center gap-x-4 gap-y-4 sm:mt-8 sm:gap-x-5 sm:gap-y-5 bajo:mt-0 bajo:gap-x-4 bajo:gap-y-3">
         {teclas.map((t) => (
           <button
             key={t}
@@ -177,13 +176,12 @@ export function PinLogin({
             {t}
           </button>
         ))}
-        {/* Borrar: sin relleno, para que no se confunda con un dígito. */}
         <button
           type="button"
           onClick={borrar}
           disabled={bloqueado}
           aria-label="Borrar"
-          className={`flex ${MEDIDA_TECLA} items-center justify-center rounded-xl text-3xl text-crema/85 transition-colors hover:bg-crema/10 hover:text-crema active:bg-crema/20 disabled:opacity-40 bajo:text-2xl ${FOCO}`}
+          className={`flex ${MEDIDA_TECLA} items-center justify-center rounded-2xl border border-linea bg-arena text-3xl font-bold text-tinta transition hover:bg-linea active:scale-95 disabled:opacity-40 bajo:text-2xl ${FOCO}`}
         >
           ←
         </button>
@@ -199,7 +197,7 @@ export function PinLogin({
           type="button"
           onClick={ingresar}
           disabled={verificando || bloqueado}
-          className={`${BOTON_MARCA} focus-visible:outline-crema! flex ${MEDIDA_TECLA} items-center justify-center text-2xl bajo:text-xl`}
+          className={`${BOTON_MARCA} flex ${MEDIDA_TECLA} items-center justify-center text-2xl shadow-[0_4px_14px_rgba(242,194,48,0.35)] bajo:text-xl`}
         >
           {verificando ? "…" : "OK"}
         </button>

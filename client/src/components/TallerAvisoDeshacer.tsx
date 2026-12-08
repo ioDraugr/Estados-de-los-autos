@@ -46,16 +46,16 @@ export function TallerAvisoDeshacer({
           onAnimationEnd={() => {
             if (saliendo) setUltimo(null);
           }}
-          className={`${saliendo ? "con-anim-aviso-sale pointer-events-none" : "con-anim-aviso-entra pointer-events-auto"} flex w-full max-w-3xl items-center gap-3 rounded-sm bg-con-acento py-2 pr-2 pl-4 text-white`}
+          className={`${saliendo ? "con-anim-aviso-sale pointer-events-none" : "con-anim-aviso-entra pointer-events-auto"} flex w-full max-w-3xl items-center gap-3 rounded-3xl bg-tinta py-2.5 pr-2.5 pl-5 text-white shadow-2xl`}
         >
-          <p className="min-w-0 flex-1 text-base leading-snug sm:text-lg">
+          <p className="min-w-0 flex-1 text-base leading-snug font-medium sm:text-lg">
             {ultimo.texto}
           </p>
           <button
             type="button"
             disabled={ocupado}
             onClick={onDeshacer}
-            className="con-foco min-h-14 focus-visible:outline-white! shrink-0 rounded-sm bg-white px-6 text-lg font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-50"
+            className="con-foco min-h-13 focus-visible:outline-marca! shrink-0 rounded-2xl bg-marca px-6 text-lg font-bold text-tinta transition hover:bg-[#e5b526] active:scale-95 disabled:opacity-50"
           >
             Deshacer
           </button>

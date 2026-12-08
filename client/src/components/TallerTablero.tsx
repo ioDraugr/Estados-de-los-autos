@@ -2,6 +2,7 @@
 // tablet vertical o celular, pestañas con contadores que muestran una columna.
 import { useState } from "react";
 import { NOMBRE_AREA, NOMBRE_ESTADO } from "../dominio";
+import { TARJETA } from "../tema";
 import { propsEntrada, useEntradaInicial } from "./useEntradaInicial";
 import type { EstadoServicio, TipoServicio } from "../types";
 import { TallerTrabajo } from "./TallerTrabajo";
@@ -34,8 +35,6 @@ export function TallerTablero({
   ocupado,
   onCambiar,
 }: Props) {
-  // Pestaña elegida a mano (solo se usa en pantallas angostas). Mientras no se
-  // elija ninguna, se muestra la que corresponde según los datos.
   const [elegida, setElegida] = useState<EstadoServicio | null>(null);
   const activa = elegida ?? pestanaInicial(tablero);
   const entrada = useEntradaInicial();
@@ -43,18 +42,18 @@ export function TallerTablero({
 
   if (total === 0) {
     return (
-      <p className="rounded-sm border border-con-borde bg-con-sup p-10 text-center text-xl text-con-suave">
+      <p className={`${TARJETA} p-10 text-center text-xl text-tinta-suave`}>
         No hay trabajos de {NOMBRE_AREA[area]}.
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div
         role="group"
         aria-label="Estado de los trabajos"
-        className="grid grid-cols-3 gap-1 rounded-sm border border-con-borde bg-con-sup p-1 lg:hidden"
+        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-linea bg-crema-alta p-1.5 shadow-[0_2px_10px_rgba(14,14,14,0.05)] lg:hidden"
       >
         {ESTADOS_TABLERO.map((e) => {
           const on = e === activa;
@@ -64,16 +63,16 @@ export function TallerTablero({
               type="button"
               aria-pressed={on}
               onClick={() => setElegida(e)}
-              className={`con-foco flex min-h-14 flex-col items-center justify-center rounded-sm px-1 transition-colors ${
+              className={`con-foco flex min-h-14 flex-col items-center justify-center rounded-xl px-1 transition ${
                 on
-                  ? "bg-con-acento text-white"
-                  : "text-con-suave hover:bg-con-sup2 hover:text-con-texto"
+                  ? "bg-marca text-tinta shadow-sm"
+                  : "text-tinta-suave hover:bg-arena hover:text-tinta"
               }`}
             >
-              <span className="text-[15px] leading-tight font-medium sm:text-base">
+              <span className="text-[15px] leading-tight font-bold sm:text-base">
                 {NOMBRE_ESTADO[e]}
               </span>
-              <span className="text-lg leading-tight font-light tabular-nums">
+              <span className="text-lg leading-tight font-black tabular-nums">
                 {tablero[e].length}
               </span>
             </button>
@@ -81,29 +80,35 @@ export function TallerTablero({
         })}
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         {ESTADOS_TABLERO.map((e) => (
           <section
             key={e}
             aria-label={NOMBRE_ESTADO[e]}
-            className={`min-w-0 flex-col gap-3 lg:flex ${
+            className={`min-w-0 flex-col gap-3.5 lg:flex ${
               e === activa ? "flex" : "hidden"
             }`}
           >
-            <h2 className="hidden items-baseline justify-between border-b border-con-borde-fuerte pb-2 lg:flex">
-              <span className="font-mono text-xs font-medium tracking-[0.12em] text-con-suave uppercase">
-                {NOMBRE_ESTADO[e]}
+            <h2 className="hidden items-center justify-between border-b border-linea pb-2.5 lg:flex">
+              <span className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-1.5 rounded-full bg-marca"
+                />
+                <span className="text-base font-black text-tinta">
+                  {NOMBRE_ESTADO[e]}
+                </span>
               </span>
-              <span className="text-2xl leading-none font-light text-con-texto tabular-nums">
+              <span className="rounded-full bg-arena px-3 py-0.5 text-base font-black text-tinta tabular-nums">
                 {tablero[e].length}
               </span>
             </h2>
             {tablero[e].length === 0 ? (
-              <p className="rounded-sm border border-dashed border-con-borde-fuerte p-8 text-center text-lg text-con-suave">
+              <p className="rounded-3xl border-2 border-dashed border-linea bg-crema-alta/60 p-8 text-center text-lg text-tinta-suave">
                 {TEXTO_VACIO[e]}
               </p>
             ) : (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-4">
                 {tablero[e].map((t, i) => (
                   <TallerTrabajo
                     key={t.servicio.id}

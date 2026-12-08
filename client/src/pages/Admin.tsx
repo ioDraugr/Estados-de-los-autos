@@ -193,7 +193,7 @@ export function Admin() {
   const mostrarDetalle = detalleMovil && seleccionado !== null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-con-fondo tracking-[-0.01em] text-con-texto lg:h-dvh">
+    <div className="flex min-h-dvh flex-col bg-crema text-tinta lg:h-dvh">
       <ConsolaCabecera
         ocupado={ocupado}
         onNuevo={() => abrirModal({ tipo: "alta" })}
@@ -207,7 +207,7 @@ export function Admin() {
       {error && (
         <p
           role="alert"
-          className="mx-3 mt-3 shrink-0 rounded-sm border border-con-peligro/60 bg-con-peligro/10 px-4 py-3 text-lg font-medium text-[#8f1d17] sm:mx-6"
+          className="mx-3 mt-3 shrink-0 rounded-2xl border border-peligro/40 bg-[#fee2e2] px-4 py-3 text-lg font-bold text-peligro sm:mx-6"
         >
           {error}
         </p>
@@ -259,14 +259,14 @@ export function Admin() {
                   {filtroArea ? ` · ${NOMBRE_AREA[filtroArea]}` : ""}
                 </p>
                 {visibles.length === 0 ? (
-                  <div className="rounded-sm border border-con-borde bg-con-sup p-8 text-center">
-                    <p className="text-lg text-con-suave">
+                  <div className="rounded-3xl border border-linea bg-crema-alta p-8 text-center shadow-[0_3px_14px_rgba(14,14,14,0.06)]">
+                    <p className="text-lg text-tinta-suave">
                       Ningún auto coincide con la búsqueda.
                     </p>
                     <button
                       type="button"
                       onClick={limpiarFiltros}
-                      className="con-foco mt-4 min-h-12 rounded-sm border border-con-borde-fuerte px-5 text-base font-medium text-con-texto hover:bg-con-sup2"
+                      className="con-foco mt-4 min-h-12 rounded-2xl border border-linea bg-crema px-5 text-base font-bold text-tinta hover:bg-arena"
                     >
                       Limpiar filtros
                     </button>

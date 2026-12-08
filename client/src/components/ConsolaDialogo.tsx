@@ -73,7 +73,7 @@ export function ConsolaDialogo({
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-20 flex items-center justify-center bg-tinta/70 p-4"
       onClick={onCancelar}
     >
       <div
@@ -83,12 +83,12 @@ export function ConsolaDialogo({
         aria-labelledby={idTitulo}
         aria-describedby={idTexto}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-sm border border-con-borde-fuerte bg-con-sup p-6 text-con-texto"
+        className="w-full max-w-md rounded-3xl border border-linea bg-crema p-6 text-tinta shadow-2xl"
       >
-        <h2 id={idTitulo} className="text-2xl font-normal tracking-[-0.02em]">
+        <h2 id={idTitulo} className="text-2xl font-black tracking-tight">
           {titulo}
         </h2>
-        <p id={idTexto} className="mt-2 text-lg text-con-suave">
+        <p id={idTexto} className="mt-2 text-lg text-tinta-suave">
           {texto}
         </p>
         <div className="mt-6 flex gap-3">
@@ -96,7 +96,7 @@ export function ConsolaDialogo({
             ref={cancelar}
             type="button"
             onClick={onCancelar}
-            className="con-foco min-h-12 flex-1 rounded-sm border border-con-borde-fuerte bg-con-sup2 px-4 text-base font-medium hover:bg-con-sup2"
+            className="con-foco min-h-12 flex-1 rounded-2xl border border-linea bg-crema-alta px-4 text-base font-bold text-tinta transition hover:bg-arena"
           >
             Cancelar
           </button>
@@ -104,7 +104,7 @@ export function ConsolaDialogo({
             type="button"
             onClick={onConfirmar}
             disabled={ocupado}
-            className="con-foco min-h-12 flex-1 rounded-sm bg-con-peligro px-4 text-base font-medium text-white hover:bg-[#8f1d17] disabled:opacity-50"
+            className="con-foco min-h-12 flex-1 rounded-2xl bg-peligro px-4 text-base font-bold text-white transition hover:bg-[#991b1b] disabled:opacity-50"
           >
             {ocupado ? "Un momento…" : confirmar}
           </button>

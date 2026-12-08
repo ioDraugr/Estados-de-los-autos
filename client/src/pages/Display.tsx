@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import type { Vehiculo } from "../types";
 import { obtenerFrases, obtenerVehiculos } from "../api";
-import { AVISO, BOTON_OSCURO } from "../tema";
+import { AVISO, BOTON_OSCURO, TEXTO_VACIO } from "../tema";
 import { TarjetaVehiculo } from "../components/TarjetaVehiculo";
 import { DetalleVehiculo } from "../components/DetalleVehiculo";
 import { Bienvenida } from "../components/Bienvenida";
@@ -31,10 +31,6 @@ const MS_REFRESCO = 30_000;
 
 // Tras este tiempo sin que nadie toque la lista, se vuelve solo a la bienvenida.
 const MS_INACTIVIDAD = 60_000;
-
-// "Cargando…" / "No hay autos…" sobre el fondo oscuro del showroom (el
-// TEXTO_VACIO de tema.ts es para fondo claro).
-const TEXTO_VACIO_OSCURO = "text-center text-crema/60";
 
 export function Display() {
   const [seleccionado, setSeleccionado] = useState<Vehiculo | null>(null);
@@ -159,15 +155,13 @@ export function Display() {
   }
 
   return (
-    <div className="min-h-full text-crema fondo-oscuro">
-      {/* Misma cabecera oscura que la bienvenida, pero baja (cúpula con filo
-          dorado): el logo y la referencia de conos siguen a la vista mientras
-          se mira la lista. */}
+    <div className="min-h-full bg-crema text-tinta">
+      {/* Cabecera oscura con curva y resplandor dorado: mantiene el logo y la
+          referencia de conos siempre a la vista sobre el fondo crema. */}
       <CabeceraCurva
         alto="compacta"
         conos
         acciones={
-          // Cierra la consulta y vuelve al cartel de bienvenida.
           <button
             type="button"
             onClick={volverAInicio}
@@ -178,7 +172,7 @@ export function Display() {
         }
       />
 
-      <main className="px-4 pt-2 pb-10 sm:px-8 sm:pb-14 lg:px-12">
+      <main className="px-4 pt-6 pb-10 sm:px-8 sm:pt-8 sm:pb-14 lg:px-12">
         {sinConexion && huboDatos.current && (
           <p
             className={`${AVISO} mb-5 px-4 py-3 text-lg sm:mb-6 sm:text-2xl`}
@@ -188,17 +182,16 @@ export function Display() {
         )}
 
         <TituloSeccion
-          tono="oscuro"
           titulo="Autos en el taller"
           ayuda="Tocá tu auto para ver el estado."
         />
 
         {cargando ? (
-          <p className={`${TEXTO_VACIO_OSCURO} p-10 text-2xl sm:p-16 sm:text-4xl`}>
+          <p className={`${TEXTO_VACIO} p-10 text-2xl sm:p-16 sm:text-4xl`}>
             Cargando…
           </p>
         ) : vehiculos.length === 0 ? (
-          <p className={`${TEXTO_VACIO_OSCURO} p-10 text-2xl sm:p-16 sm:text-4xl`}>
+          <p className={`${TEXTO_VACIO} p-10 text-2xl sm:p-16 sm:text-4xl`}>
             {sinConexion
               ? "Sin conexión con el servidor — reintentando…"
               : "No hay autos en el taller."}

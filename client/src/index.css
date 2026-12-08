@@ -20,20 +20,21 @@
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
 
-  /* Paleta "Vidrio cálido". */
-  --color-tinta: #16130f; /* carbón: la parte oscura y el texto sobre claro */
-  --color-tinta-suave: #6f6454; /* taupe: texto secundario sobre claro */
-  --color-crema: #f3ecdf; /* marfil: fondo claro */
-  --color-crema-alta: #faf6ee; /* papel: lo más claro (tarjetas, texto sobre oscuro) */
-  --color-linea: #d8c9ae; /* lino: bordes suaves entre claros */
-  --color-marca: #ebb82f; /* oro ML: amarillo dorado de la marca */
-  --color-marca-suave: #f7d678; /* oro claro: botón redondo, detalles */
-  --color-listo: #2e5e3a; /* bosque: verde de "terminado" */
-  --color-tabaco: #2b231b; /* marrón oscuro: capas sobre el carbón */
-  --color-arena: #e6dac3; /* estado "esperando" y rellenos suaves */
-  --color-peligro: #8e2b1f; /* errores y acciones destructivas */
-  --color-listo-vivo: #3f7a4e; /* verde más encendido (progreso, detalles) */
-  --color-listo-claro: #a9d3b1; /* verde claro, para usar sobre oscuro */
+  /* Paleta clásica Taller ML (Ejemplo.png): cabecera negra con resplandor
+     dorado, fondo crema cálido, tarjetas claras con sombra suave y oro ML. */
+  --color-tinta: #0e0e0e; /* negro: la parte oscura y el texto sobre crema */
+  --color-tinta-suave: #6b6558; /* texto secundario sobre crema */
+  --color-crema: #f5efe1; /* fondo claro cálido */
+  --color-crema-alta: #faf6ec; /* tarjetas sobre el fondo crema */
+  --color-linea: #e6dcc6; /* bordes suaves entre claros */
+  --color-marca: #f2c230; /* amarillo dorado de la marca */
+  --color-marca-suave: #f6da92; /* botón redondo, detalles */
+  --color-listo: #15803d; /* verde de "terminado" */
+  --color-tabaco: #1c1915; /* capa oscura sutil sobre negro */
+  --color-arena: #ece3cf; /* rellenos suaves y estado "esperando" */
+  --color-peligro: #b91c1c; /* errores y acciones destructivas */
+  --color-listo-vivo: #16a34a; /* verde encendido */
+  --color-listo-claro: #86efac; /* verde claro, para usar sobre oscuro */
 }
 
 /* Variantes propias (se usan como sm:, lg:, etc.):
@@ -92,51 +93,34 @@ body {
    opaco para que el texto se siga leyendo bien.
    --------------------------------------------------------------------------- */
 
-/* Superficie clara de las vistas del personal (/taller, /admin, Configuración).
-   Pese al nombre histórico ("vidrio"), es sólida y plana: papel con borde fino
-   de arena, sin desenfoque, sin sombras. Solo la usa el personal. */
+/* Superficie clara de tarjetas: crema alta con borde fino y sombra suave. */
 @utility vidrio-claro {
-  background-color: #faf6ee;
-  border: 1px solid #d8c9ae;
+  background-color: #faf6ec;
+  border: 1px solid #e6dcc6;
+  box-shadow: 0 3px 14px rgba(14, 14, 14, 0.06);
 }
 
-/* Vidrio oscuro: tarjetas y paneles sobre el fondo oscuro (showroom). */
+/* Superficie oscura sobre la cabecera negra (cápsula de bienvenida). */
 @utility vidrio-oscuro {
-  background-color: rgba(43, 35, 27, 0.42);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
-  border: 1px solid rgba(243, 236, 223, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 24px 60px -24px rgba(0, 0, 0, 0.7);
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: rgba(43, 35, 27, 0.94);
-  }
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
 }
 
-/* Vidrio dorado: el anuncio de "auto listo" de la bienvenida. Oro claro que
-   cae a oro tostado, con filo de luz arriba y un resplandor dorado alrededor
-   para que se note de lejos. Es casi opaco (el texto va en tinta encima), así
-   que sin desenfoque se ve igual. */
+/* Anuncio dorado de "auto listo" en la bienvenida. */
 @utility vidrio-oro {
-  background: linear-gradient(160deg, rgba(247, 214, 120, 0.95), rgba(201, 143, 29, 0.92));
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(255, 244, 210, 0.9);
+  background: linear-gradient(160deg, #f6da92, #f2c230);
+  border: 1px solid rgba(255, 248, 225, 0.85);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 0 80px rgba(235, 184, 47, 0.55),
-    0 24px 60px -20px rgba(0, 0, 0, 0.7);
+    0 0 50px rgba(242, 194, 48, 0.45),
+    0 16px 40px -16px rgba(0, 0, 0, 0.65);
 }
 
-/* Hoja clara: modales y fichas del personal que se apoyan encima de todo.
-   Sólida, con borde de lino y una sombra neutra mínima solo para separarla de
-   lo que tapa (sin color ni brillo). */
+/* Hoja clara: modales y fichas que se apoyan encima de todo. */
 @utility vidrio-hoja-clara {
-  background-color: #faf6ee;
-  border: 1px solid #d8c9ae;
-  box-shadow: 0 8px 24px -12px rgba(22, 19, 15, 0.35);
+  background-color: #f5efe1;
+  border: 1px solid #e6dcc6;
+  box-shadow: 0 20px 50px -16px rgba(14, 14, 14, 0.35);
 }
 
 /* Hoja oscura: lo mismo que la hoja clara, sobre el fondo oscuro. */
@@ -178,9 +162,9 @@ body {
    encima de su propio color de fondo y no se esconda detrás de la página.
    --------------------------------------------------------------------------- */
 
-/* Fondo claro de las vistas del personal: papel sólido, sin manchas de luz. */
+/* Fondo claro de toda la app: crema cálido. */
 @utility fondo-claro {
-  background-color: #faf6ee;
+  background-color: #f5efe1;
 }
 
 /* Fondo oscuro: carbón con tabaco, luz dorada y bosque. */
@@ -202,83 +186,60 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Cabecera oscura (CabeceraCurva): el cielo del hero, su horizonte dorado y
-   la cúpula de la versión compacta.
+   Curvas de la cabecera oscura (CabeceraCurva): separan la parte negra del
+   fondo crema con un radio elíptico amplio y resplandor dorado interior.
    --------------------------------------------------------------------------- */
-
-/* Cielo del hero de la bienvenida: carbón con una mancha tabaco arriba a la
-   izquierda y un reflejo de arena a la derecha. El halo dorado del centro lo
-   pone el emblema. Gradientes, no elementos con filter: blur (más livianos). */
-.cabecera-cielo {
-  background-color: #16130f;
-  background-image:
-    radial-gradient(ellipse 60% 55% at 4% 0%, rgba(58, 45, 32, 0.95), transparent 70%),
-    radial-gradient(ellipse 40% 40% at 92% 32%, rgba(230, 218, 195, 0.07), transparent 70%);
-}
-
-/* Horizonte del hero: una elipse enorme de la que solo asoma el borde de
-   arriba, como un arco convexo con filo dorado y resplandor hacia arriba.
-   Proporción fija (12:7) para que el arco tenga la misma forma en cualquier
-   ancho; en el celular es más angosta para que la curva se note. */
-.cabecera-horizonte {
-  position: absolute;
-  left: 50%;
-  top: 77%;
-  width: 140%;
-  aspect-ratio: 12 / 7;
-  translate: -50% 0;
-  border-radius: 50%;
-  border-top: 1.5px solid rgba(247, 214, 120, 0.95);
-  background: radial-gradient(ellipse 60% 30% at 50% 0%, #2b231b 0%, #16130f 70%);
-  box-shadow:
-    0 -24px 110px -6px rgba(235, 184, 47, 0.55),
-    inset 0 40px 90px -50px rgba(235, 184, 47, 0.55);
-  pointer-events: none;
+.curva {
+  border-bottom-left-radius: 50% 56px;
+  border-bottom-right-radius: 50% 56px;
 }
 
 @media (min-width: 640px) {
-  .cabecera-horizonte {
-    width: 170%;
-  }
-}
-
-/* En pantallas bajas (celular acostado, variante "bajo") el horizonte baja un
-   poco, para que el arco no cruce los textos de la bienvenida. */
-@media (max-height: 560px) {
-  .cabecera-horizonte {
-    top: 92%;
-  }
-}
-
-/* Cúpula de la cabecera compacta: la parte oscura termina abajo en un arco
-   ancho (radio elíptico que crece con la pantalla) con filo dorado y un
-   resplandor que cae sobre el fondo de la vista. Solo lleva borde abajo: con
-   los radios, el filo se afina solo hacia los costados. */
-.cabecera-cupula {
-  background-color: #1b1712;
-  background-image:
-    radial-gradient(ellipse 40% 140% at 6% 0%, rgba(74, 56, 36, 0.8), transparent 70%),
-    radial-gradient(ellipse 55% 120% at 50% 100%, #2b231b, transparent 80%);
-  border-bottom: 1.5px solid #f7d678;
-  border-bottom-left-radius: 50% 24px;
-  border-bottom-right-radius: 50% 24px;
-  box-shadow:
-    0 2px 10px -2px rgba(247, 214, 120, 0.55),
-    0 14px 36px -10px rgba(235, 184, 47, 0.45);
-}
-
-@media (min-width: 640px) {
-  .cabecera-cupula {
-    border-bottom-left-radius: 50% 40px;
-    border-bottom-right-radius: 50% 40px;
+  .curva {
+    border-bottom-left-radius: 50% 90px;
+    border-bottom-right-radius: 50% 90px;
   }
 }
 
 @media (min-width: 1280px) {
-  .cabecera-cupula {
-    border-bottom-left-radius: 50% 64px;
-    border-bottom-right-radius: 50% 64px;
+  .curva {
+    border-bottom-left-radius: 50% 130px;
+    border-bottom-right-radius: 50% 130px;
   }
+}
+
+.curva-baja {
+  border-bottom-left-radius: 50% 28px;
+  border-bottom-right-radius: 50% 28px;
+}
+
+@media (min-width: 640px) {
+  .curva-baja {
+    border-bottom-left-radius: 50% 44px;
+    border-bottom-right-radius: 50% 44px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .curva-baja {
+    border-bottom-left-radius: 50% 62px;
+    border-bottom-right-radius: 50% 62px;
+  }
+}
+
+/* Flecha de la bienvenida: baja y sube suave. */
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(25%);
+  }
+}
+
+.animate-flotar {
+  animation: flotar 1.8s ease-in-out infinite;
 }
 
 /* ---------------------------------------------------------------------------
@@ -855,68 +816,36 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Consola de /admin: tema claro corporativo, de referencia sobria y editorial
-   (blanco, negro azulado, grises neutros, líneas finas, esquinas casi rectas,
-   letra liviana y etiquetas en monoespaciada). Sin color de acento: el botón
-   principal es negro. El oro de la marca queda solo en el logo. Solo lo usan
-   los componentes Consola* y el FormVehiculo; las utilidades de arriba (usadas
-   por /taller, /display y /reportes) no cambian.
-   Son colores nuevos de Tailwind: bg-con-fondo, text-con-suave, etc.
+   Tokens de vistas del personal (/admin, /taller, /reportes): unificados con
+   la paleta cálida clásica (crema, crema-alta, lino, tinta y oro ML).
    --------------------------------------------------------------------------- */
 @theme {
-  --color-con-fondo: #f7f7f8; /* gris casi blanco: fondo de la página */
-  --color-con-sup: #ffffff; /* superficie: paneles y filas */
-  --color-con-sup2: #efeff1; /* superficie elevada: hover */
-  --color-con-borde: #e3e3e6; /* línea fina */
-  --color-con-borde-fuerte: #c8c9ce;
-  --color-con-texto: #1c1e26; /* negro azulado */
-  --color-con-suave: #6b6e76; /* texto secundario */
-  --color-con-acento: #1c1e26; /* botón principal (texto blanco) */
-  --color-con-acento-claro: #1c1e26; /* selección y foco */
-  --color-con-listo: #2f6b4a;
-  --color-con-listo-claro: #2f6b4a;
-  --color-con-peligro: #a8322b;
+  --color-con-fondo: #f5efe1; /* crema: fondo de la página */
+  --color-con-sup: #faf6ec; /* crema alta: tarjetas y paneles */
+  --color-con-sup2: #ece3cf; /* arena: hover y rellenos suaves */
+  --color-con-borde: #e6dcc6; /* lino: bordes suaves */
+  --color-con-borde-fuerte: #d4c5a3;
+  --color-con-texto: #0e0e0e; /* tinta */
+  --color-con-suave: #6b6558; /* texto secundario */
+  --color-con-acento: #f2c230; /* oro ML */
+  --color-con-acento-claro: #f2c230;
+  --color-con-listo: #15803d; /* verde listo */
+  --color-con-listo-claro: #15803d;
+  --color-con-peligro: #b91c1c; /* rojo peligro */
 }
 
-/* Foco visible de la consola: anillo negro con separación. */
+/* Foco visible: anillo en tinta con separación. */
 @utility con-foco {
   &:focus-visible {
-    outline: 3px solid #1c1e26;
+    outline: 3px solid #0e0e0e;
     outline-offset: 2px;
   }
 }
 
-/* Configuración dentro de la ventana flotante: reutiliza los mismos componentes
-   que /taller (papel crema, arena, oro), así que acá se redefine su paleta con
-   grises neutros y botón principal negro, solo dentro de .tema-consola. */
+/* Contenedor de Configuración dentro de la ventana flotante: conserva la misma
+   paleta crema y redondeada del resto de la app. */
 .tema-consola {
-  --color-tinta: #1c1e26;
-  --color-tinta-suave: #6b6e76;
-  --color-crema: #f7f7f8;
-  --color-crema-alta: #ffffff;
-  --color-linea: #e3e3e6;
-  --color-arena: #efeff1;
-  --color-marca: #1c1e26;
-  --color-listo: #2f6b4a;
-  --color-peligro: #a8322b;
-  background-color: #ffffff;
-}
-.tema-consola .fondo-claro,
-.tema-consola .vidrio-claro {
-  background-color: #ffffff;
-  border-color: #e3e3e6;
-}
-.tema-consola .bg-marca {
-  color: #ffffff;
-}
-.tema-consola .bg-marca:hover {
-  background-color: #3a3d47;
-}
-.tema-consola .bg-arena:hover {
-  background-color: #e3e3e6;
-}
-.tema-consola [class*="rounded-"]:not([class*="rounded-full"]) {
-  border-radius: 2px;
+  background-color: var(--color-crema);
 }
 
 /* ---------------------------------------------------------------------------

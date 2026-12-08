@@ -1,36 +1,41 @@
-// Detalle del auto elegido en /admin: datos completos, un selector de estado por
-// servicio, agregar/quitar servicios y, al pie, Editar y Retirar (esta última
-// separada, es la acción destructiva).
-// A diferencia de /display, acá SÍ se ve la matrícula entera y el celular.
+// Detalle del auto elegido en /admin: datos completos, servicios con conos y
+// selector de estado, agregar/quitar servicios, Editar y Retirar.
 import {
   AREAS,
+  COLOR_AREA,
+  ESTILO_ESTADO,
   NOMBRE_AREA,
   NOMBRE_ESTADO,
   autoTerminado,
   celularLocal,
 } from "../dominio";
+import {
+  BOTON_PELIGRO,
+  BOTON_SUAVE,
+  PASTILLA_LISTO,
+  TARJETA,
+} from "../tema";
 import type {
   EstadoServicio,
   Servicio,
   TipoServicio,
   Vehiculo,
 } from "../types";
+import { Cono } from "./Cono";
 import { ConsolaEstados } from "./ConsolaEstados";
-import { ConsolaPunto } from "./ConsolaPunto";
 
 interface Props {
   vehiculo: Vehiculo;
   ocupado: boolean;
-  onVolver: () => void; // solo se ve en móvil
+  onVolver: () => void;
   onCambiarEstado: (servicioId: number, estado: EstadoServicio) => void;
   onAgregarServicio: (vehiculoId: number, tipo: TipoServicio) => void;
-  onQuitarServicio: (servicio: Servicio) => void; // pide confirmación
+  onQuitarServicio: (servicio: Servicio) => void;
   onEditar: (vehiculo: Vehiculo) => void;
-  onRetirar: (vehiculo: Vehiculo) => void; // pide confirmación
+  onRetirar: (vehiculo: Vehiculo) => void;
 }
 
-const SECCION =
-  "text-[11px] font-medium font-mono tracking-[0.12em] text-con-suave uppercase";
+const SECCION = "text-xs font-bold tracking-wider text-tinta-suave uppercase";
 
 export function ConsolaDetalle({
   vehiculo,
@@ -52,18 +57,24 @@ export function ConsolaDetalle({
       <button
         type="button"
         onClick={onVolver}
-        className="con-foco flex min-h-12 items-center gap-2 self-start rounded-sm border border-con-borde-fuerte bg-con-sup px-4 text-base font-medium text-con-texto transition-colors hover:bg-con-sup2 lg:hidden"
+        className={`${BOTON_SUAVE} flex items-center gap-2 self-start px-4 text-base lg:hidden`}
       >
         <span aria-hidden="true">←</span> Volver a la lista
       </button>
 
-      <header>
+      <header className={`${TARJETA} p-5 sm:p-6`}>
         <div className="flex items-start justify-between gap-3">
-          <h2 className="min-w-0 text-4xl leading-tight font-normal tracking-[-0.025em] break-words text-con-texto">
-            {vehiculo.marca} {vehiculo.modelo}
-          </h2>
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              aria-hidden="true"
+              className="h-8 w-1.5 shrink-0 rounded-full bg-marca"
+            />
+            <h2 className="min-w-0 text-3xl leading-tight font-black tracking-tight break-words text-tinta sm:text-4xl">
+              {vehiculo.marca} {vehiculo.modelo}
+            </h2>
+          </div>
           {listo && (
-            <span className="shrink-0 rounded-sm bg-con-listo px-2.5 py-1 text-sm font-medium font-mono tracking-wide text-white uppercase">
+            <span className={`${PASTILLA_LISTO} px-3.5 py-1 text-sm`}>
               ✓ Listo
             </span>
           )}
@@ -71,12 +82,14 @@ export function ConsolaDetalle({
         <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-3">
           <div>
             <dt className={SECCION}>Color</dt>
-            <dd className="mt-1 text-lg text-con-texto">{vehiculo.color}</dd>
+            <dd className="mt-1 text-lg font-bold text-tinta">
+              {vehiculo.color}
+            </dd>
           </div>
           <div>
             <dt className={SECCION}>Matrícula</dt>
             <dd className="mt-1">
-              <span className="inline-block rounded-sm border border-con-borde-fuerte px-2.5 py-0.5 text-lg font-medium tracking-wider text-con-texto tabular-nums">
+              <span className="inline-block rounded-xl border border-linea bg-arena px-3 py-0.5 text-lg font-bold tracking-wider text-tinta tabular-nums">
                 {vehiculo.matricula}
               </span>
             </dd>
@@ -84,7 +97,7 @@ export function ConsolaDetalle({
           {vehiculo.telefono && (
             <div>
               <dt className={SECCION}>WhatsApp</dt>
-              <dd className="mt-1 text-lg text-con-texto tabular-nums">
+              <dd className="mt-1 text-lg font-bold text-tinta tabular-nums">
                 {celularLocal(vehiculo.telefono)}
               </dd>
             </div>
@@ -93,20 +106,29 @@ export function ConsolaDetalle({
       </header>
 
       <section aria-label="Servicios">
-        <h3 className={SECCION}>Servicios</h3>
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-5 w-1.5 shrink-0 rounded-full bg-marca"
+          />
+          <h3 className="text-base font-black text-tinta">Servicios</h3>
+        </div>
         <ul className="mt-3 flex flex-col gap-3">
           {vehiculo.servicios.map((s) => (
-            <li
-              key={s.id}
-              className="rounded-sm border border-con-borde bg-con-sup p-3 sm:p-4"
-            >
+            <li key={s.id} className={`${TARJETA} p-4 sm:p-5`}>
               <div className="mb-3 flex items-center gap-3">
-                <ConsolaPunto tipo={s.tipo} estado={s.estado} tamano={20} />
+                <Cono
+                  color={COLOR_AREA[s.tipo]}
+                  estado={s.estado}
+                  className="h-10 w-10 shrink-0"
+                />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg leading-tight font-medium text-con-texto">
+                  <span className="block text-lg leading-tight font-bold text-tinta">
                     {NOMBRE_AREA[s.tipo]}
                   </span>
-                  <span className="block text-sm text-con-suave">
+                  <span
+                    className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${ESTILO_ESTADO[s.estado]}`}
+                  >
                     {NOMBRE_ESTADO[s.estado]}
                   </span>
                 </span>
@@ -115,7 +137,7 @@ export function ConsolaDetalle({
                   onClick={() => onQuitarServicio(s)}
                   disabled={ocupado || soloUno}
                   title={soloUno ? "Si terminó, retirá el auto" : undefined}
-                  className="con-foco min-h-12 shrink-0 rounded-sm border border-con-borde-fuerte px-4 text-[15px] font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-40"
+                  className={`${BOTON_SUAVE} shrink-0 px-4 text-sm disabled:opacity-40`}
                 >
                   Quitar servicio
                 </button>
@@ -138,21 +160,26 @@ export function ConsolaDetalle({
                 type="button"
                 onClick={() => onAgregarServicio(vehiculo.id, tipo)}
                 disabled={ocupado}
-                className="con-foco inline-flex min-h-12 items-center gap-2 rounded-sm border border-dashed border-con-borde-fuerte px-3 text-[15px] font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-40"
+                className="con-foco inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-dashed border-linea bg-crema-alta px-4 text-[15px] font-bold text-tinta transition hover:border-marca hover:bg-arena disabled:opacity-40"
               >
-                <ConsolaPunto tipo={tipo} />+ {NOMBRE_AREA[tipo]}
+                <Cono
+                  color={COLOR_AREA[tipo]}
+                  estado="esperando"
+                  className="h-5 w-5 shrink-0"
+                />
+                + {NOMBRE_AREA[tipo]}
               </button>
             ))}
           </div>
         )}
       </section>
 
-      <footer className="mt-auto flex items-center gap-3 border-t border-con-borde pt-5">
+      <footer className="mt-auto flex items-center gap-3 border-t border-linea pt-5">
         <button
           type="button"
           onClick={() => onEditar(vehiculo)}
           disabled={ocupado}
-          className="con-foco min-h-12 rounded-sm border border-con-borde-fuerte bg-con-sup px-6 text-base font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-50"
+          className={`${BOTON_SUAVE} px-6 text-base`}
         >
           Editar
         </button>
@@ -161,7 +188,7 @@ export function ConsolaDetalle({
           type="button"
           onClick={() => onRetirar(vehiculo)}
           disabled={ocupado}
-          className="con-foco min-h-12 rounded-sm border border-con-peligro/60 px-6 text-base font-medium text-con-peligro transition-colors hover:bg-con-peligro/10 disabled:opacity-50"
+          className={`${BOTON_PELIGRO} px-6 text-base`}
         >
           Retirar auto
         </button>

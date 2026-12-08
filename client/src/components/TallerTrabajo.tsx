@@ -1,17 +1,22 @@
-// Tarjeta de un trabajo en /taller: un servicio de un auto. Una acción
-// principal grande (Iniciar / Terminar) y, aparte y más discreta, volver atrás.
-// La matrícula va entera: sirve para identificar el auto que se tiene delante.
+// Tarjeta de un trabajo en /taller (modo Por sector): estética crema con cono,
+// acción principal grande (Iniciar / Terminar) y botón discreto para volver atrás.
 import type { CSSProperties } from "react";
-import { NOMBRE_AREA, NOMBRE_ESTADO, autoTerminado } from "../dominio";
+import { COLOR_AREA, NOMBRE_AREA, NOMBRE_ESTADO, autoTerminado } from "../dominio";
+import {
+  BOTON_MARCA,
+  BOTON_SUAVE,
+  PASTILLA_LISTO,
+  RESALTE_LISTO,
+  TARJETA,
+} from "../tema";
 import type { EstadoServicio } from "../types";
-import { ConsolaPunto } from "./ConsolaPunto";
+import { Cono } from "./Cono";
 import { estadoAnterior, type Trabajo } from "./tallerTablero";
 
 interface Props {
   trabajo: Trabajo;
   ocupado: boolean;
   onCambiar: (trabajo: Trabajo, estado: EstadoServicio) => void;
-  // Entrada escalonada de la primera carga y destello (clave > 0) al cambiar.
   entrada?: { className: string; style?: CSSProperties };
   destello?: number;
 }
@@ -33,44 +38,54 @@ export function TallerTrabajo({
   return (
     <li
       style={entrada?.style}
-      className={`relative flex flex-col gap-4 rounded-sm border border-con-borde bg-con-sup p-4 ${entrada?.className ?? ""}`}
+      className={`relative flex flex-col gap-4 p-5 ${TARJETA} ${listo ? RESALTE_LISTO : ""} ${entrada?.className ?? ""}`}
     >
       {destello > 0 && <span key={destello} className="con-anim-destello" />}
       <div className="flex items-center gap-2.5">
-        <ConsolaPunto tipo={s.tipo} estado={s.estado} tamano={20} />
-        <span className="min-w-0 flex-1 text-xl font-medium text-con-texto">
+        <Cono
+          color={COLOR_AREA[s.tipo]}
+          estado={s.estado}
+          className="h-8 w-8 shrink-0"
+        />
+        <span className="min-w-0 flex-1 text-xl font-bold text-tinta">
           {area}
         </span>
         {listo && (
-          <span className="shrink-0 rounded-sm bg-con-listo px-2 py-0.5 font-mono text-xs font-medium tracking-wide text-white uppercase">
+          <span className={`${PASTILLA_LISTO} px-3 py-1 text-xs`}>
             ✓ Listo
           </span>
         )}
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-2xl leading-tight font-medium tracking-[-0.02em] break-words text-con-texto">
+        <p className="text-2xl leading-tight font-black tracking-tight break-words text-tinta">
           {auto}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="rounded-sm border border-con-borde-fuerte px-2.5 py-0.5 text-lg font-medium tracking-wider text-con-texto tabular-nums">
+          <span className="rounded-xl border border-linea bg-arena px-3 py-0.5 text-lg font-bold tracking-wider text-tinta tabular-nums">
             {v.matricula}
           </span>
-          <span className="text-base text-con-suave">{v.color}</span>
+          <span className="text-base font-medium text-tinta-suave">
+            {v.color}
+          </span>
         </div>
       </div>
 
       {otros.length > 0 && (
         <ul
           aria-label="Otros servicios del auto"
-          className="flex flex-wrap gap-x-4 gap-y-1 border-t border-con-borde pt-3"
+          className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-linea pt-3"
         >
           {otros.map((o) => (
             <li
               key={o.id}
-              className="inline-flex items-center gap-1.5 text-sm text-con-suave"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-tinta-suave"
             >
-              <ConsolaPunto tipo={o.tipo} estado={o.estado} />
+              <Cono
+                color={COLOR_AREA[o.tipo]}
+                estado={o.estado}
+                className="h-4 w-4 shrink-0"
+              />
               {NOMBRE_AREA[o.tipo]}: {NOMBRE_ESTADO[o.estado]}
             </li>
           ))}
@@ -83,7 +98,7 @@ export function TallerTrabajo({
           disabled={ocupado}
           onClick={() => onCambiar(trabajo, "en_proceso")}
           aria-label={`Iniciar ${area} de ${auto}`}
-          className="con-foco min-h-16 w-full rounded-sm bg-con-acento text-xl font-medium text-white transition-colors hover:bg-[#3a3d47] disabled:opacity-50"
+          className={`${BOTON_MARCA} min-h-16 w-full text-xl`}
         >
           Iniciar
         </button>
@@ -94,13 +109,13 @@ export function TallerTrabajo({
           disabled={ocupado}
           onClick={() => onCambiar(trabajo, "terminado")}
           aria-label={`Terminar ${area} de ${auto}`}
-          className="con-foco min-h-16 w-full rounded-sm bg-con-listo text-xl font-medium text-white transition-colors hover:bg-[#24573b] disabled:opacity-50"
+          className="con-foco min-h-16 w-full rounded-2xl bg-listo text-xl font-bold text-white transition hover:bg-[#166534] active:scale-[0.98] disabled:opacity-50"
         >
           Terminar
         </button>
       )}
       {s.estado === "terminado" && (
-        <p className="text-base font-medium text-con-listo">
+        <p className="text-base font-bold text-listo">
           ✓ {NOMBRE_ESTADO.terminado}
         </p>
       )}
@@ -111,7 +126,7 @@ export function TallerTrabajo({
           disabled={ocupado}
           onClick={() => onCambiar(trabajo, atras)}
           aria-label={`Volver a ${NOMBRE_ESTADO[atras].toLowerCase()}: ${area} de ${auto}`}
-          className="con-foco min-h-12 self-start rounded-sm border border-con-borde-fuerte px-4 text-[15px] font-medium text-con-suave transition-colors hover:bg-con-sup2 hover:text-con-texto disabled:opacity-50"
+          className={`${BOTON_SUAVE} self-start px-4 text-[15px] text-tinta-suave`}
         >
           Volver a {NOMBRE_ESTADO[atras].toLowerCase()}
         </button>

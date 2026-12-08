@@ -68,7 +68,7 @@ export function ConsolaVentana({ titulo, onCerrar, children }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-stretch justify-center bg-slate-900/50 sm:items-center sm:p-6"
+      className="fixed inset-0 z-20 flex items-stretch justify-center bg-tinta/70 sm:items-center sm:p-6"
       onClick={onCerrar}
     >
       <div
@@ -77,17 +77,23 @@ export function ConsolaVentana({ titulo, onCerrar, children }: Props) {
         aria-modal="true"
         aria-labelledby={idTitulo}
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-5xl flex-col overflow-hidden bg-con-sup text-con-texto shadow-[0_24px_64px_-16px_rgba(15,23,42,0.5)] sm:max-h-[90dvh] sm:rounded-sm sm:border sm:border-con-borde-fuerte"
+        className="flex w-full max-w-5xl flex-col overflow-hidden bg-crema text-tinta shadow-2xl sm:max-h-[90dvh] sm:rounded-3xl sm:border sm:border-linea"
       >
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-con-borde bg-con-sup px-4 py-3 sm:px-6">
-          <h2 id={idTitulo} className="text-xl font-normal tracking-[-0.02em]">
-            {titulo}
-          </h2>
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-linea bg-crema-alta px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="h-6 w-1.5 shrink-0 rounded-full bg-marca"
+            />
+            <h2 id={idTitulo} className="text-xl font-black tracking-tight">
+              {titulo}
+            </h2>
+          </div>
           <button
             ref={cerrar}
             type="button"
             onClick={onCerrar}
-            className="con-foco inline-flex min-h-12 items-center gap-2 rounded-sm border border-con-borde-fuerte bg-con-sup px-4 text-base font-medium text-con-texto transition-colors hover:bg-con-sup2"
+            className="con-foco inline-flex min-h-11 items-center gap-2 rounded-2xl border border-linea bg-crema px-4 text-base font-bold text-tinta transition hover:bg-arena"
           >
             <svg
               viewBox="0 0 24 24"
@@ -103,7 +109,6 @@ export function ConsolaVentana({ titulo, onCerrar, children }: Props) {
             Cerrar
           </button>
         </div>
-        {/* Cuerpo: Configuración con su paleta redefinida en .tema-consola. */}
         <div className="tema-consola fondo-claro min-h-0 flex-1 overflow-y-auto p-4 text-tinta sm:p-6">
           {children}
         </div>

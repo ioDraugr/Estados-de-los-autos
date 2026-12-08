@@ -1,7 +1,7 @@
-// Conmutador de sector de /taller: tres chips grandes (>= 48px), activo = negro.
-import { AREAS, NOMBRE_AREA } from "../dominio";
+// Conmutador de sector de /taller: tres pills grandes con conos de colores.
+import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import type { TipoServicio } from "../types";
-import { ConsolaPunto } from "./ConsolaPunto";
+import { Cono } from "./Cono";
 
 interface Props {
   area: TipoServicio;
@@ -9,10 +9,10 @@ interface Props {
 }
 
 function chip(activo: boolean) {
-  return `con-foco inline-flex min-h-12 items-center justify-center gap-2.5 rounded-sm border px-4 text-base font-medium transition-colors sm:px-5 sm:text-lg ${
+  return `con-foco inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-5 text-base font-bold transition sm:px-6 sm:text-lg ${
     activo
-      ? "border-con-acento bg-con-acento text-white"
-      : "border-con-borde-fuerte bg-con-sup text-con-texto hover:bg-con-sup2"
+      ? "border-marca bg-marca text-tinta shadow-[0_2px_10px_rgba(242,194,48,0.35)]"
+      : "border-linea bg-crema-alta text-tinta hover:bg-arena"
   }`;
 }
 
@@ -21,7 +21,7 @@ export function TallerFiltroArea({ area, onArea }: Props) {
     <div
       role="group"
       aria-label="Cambiar de sector"
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap gap-2.5"
     >
       {AREAS.map((tipo) => (
         <button
@@ -31,7 +31,11 @@ export function TallerFiltroArea({ area, onArea }: Props) {
           onClick={() => onArea(tipo)}
           className={chip(area === tipo)}
         >
-          <ConsolaPunto tipo={tipo} tamano={14} />
+          <Cono
+            color={COLOR_AREA[tipo]}
+            estado="esperando"
+            className="h-6 w-6 shrink-0"
+          />
           {NOMBRE_AREA[tipo]}
         </button>
       ))}

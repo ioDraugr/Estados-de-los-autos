@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { crearPinReportes, login, type ResultadoLogin } from "../../api";
 import { guardarPinReportes } from "../../sesion";
-import { BOTON_OSCURO } from "../../tema";
+import { BOTON_SUAVE } from "../../tema";
 import { PinLogin } from "../PinLogin";
 
 const PIN_VALIDO = /^\d{4,8}$/;
@@ -38,7 +38,7 @@ export function CrearPinReportes({ onCreado, onVolverAEmpezar }: Props) {
     <button
       type="button"
       onClick={onVolverAEmpezar}
-      className={`${BOTON_OSCURO} h-12 px-6 text-lg`}
+      className={`${BOTON_SUAVE} h-12 px-6 text-lg`}
     >
       Volver a empezar
     </button>

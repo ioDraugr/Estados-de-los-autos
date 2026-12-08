@@ -1,11 +1,8 @@
 // Tiempo promedio de cada servicio (de "en proceso" a "terminado"): una fila
-// por área con su punto de color, una barra fina proporcional al más largo, la
-// duración ("2 h 15 min") y sobre cuántos servicios se promedió. Un área sin
-// ninguna vuelta completa en el período dice "Sin datos". Barras hechas con
-// divs (no hace falta Recharts para esto) y sin animación.
+// por área con su cono, barra proporcional, duración y cantidad de muestras.
 import { COLOR_AREA, NOMBRE_AREA, formatearDuracion } from "../../dominio";
 import type { TipoServicio } from "../../types";
-import { ConsolaPunto } from "../ConsolaPunto";
+import { Cono } from "../Cono";
 import { PanelReporte } from "./PanelReporte";
 
 interface Props {
@@ -28,15 +25,19 @@ export function TiemposPromedio({ tiempos }: Props) {
         {tiempos.map(({ tipo, minutosPromedio, muestras }) => (
           <li key={tipo}>
             <div className="flex items-center gap-3">
-              <ConsolaPunto tipo={tipo} tamano={12} />
-              <span className="text-lg font-medium tracking-[-0.01em] text-con-texto">
+              <Cono
+                color={COLOR_AREA[tipo]}
+                estado="esperando"
+                className="h-7 w-7 shrink-0"
+              />
+              <span className="text-lg font-bold text-tinta">
                 {NOMBRE_AREA[tipo]}
               </span>
               <span
                 className={`ml-auto text-right tabular-nums ${
                   minutosPromedio === null
-                    ? "text-base text-con-suave"
-                    : "text-xl font-light text-con-texto"
+                    ? "text-base text-tinta-suave"
+                    : "text-xl font-black text-tinta"
                 }`}
               >
                 {minutosPromedio === null
@@ -44,19 +45,18 @@ export function TiemposPromedio({ tiempos }: Props) {
                   : formatearDuracion(minutosPromedio)}
               </span>
             </div>
-            <div className="mt-2.5 h-1.5 overflow-hidden bg-con-sup2">
+            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-arena">
               {minutosPromedio !== null && maximo > 0 && (
                 <div
-                  className="h-full"
+                  className="h-full rounded-full"
                   style={{
-                    // Al menos un poquito, para que un promedio corto se vea.
                     width: `${Math.max(4, (minutosPromedio / maximo) * 100)}%`,
                     backgroundColor: COLOR_AREA[tipo],
                   }}
                 />
               )}
             </div>
-            <p className="mt-1.5 text-sm text-con-suave">
+            <p className="mt-1.5 text-sm text-tinta-suave">
               {muestras === 0
                 ? "Ningún servicio con inicio y fin en el período."
                 : `Promedio de ${muestras} ${muestras === 1 ? "servicio" : "servicios"}.`}

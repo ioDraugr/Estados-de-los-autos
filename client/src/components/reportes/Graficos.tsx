@@ -20,17 +20,14 @@ import { COLOR_AREA, NOMBRE_AREA } from "../../dominio";
 import type { BarraAutos, TipoServicio } from "../../types";
 import { PanelReporte } from "./PanelReporte";
 
-// Colores de la consola (ver tokens con-* en index.css): negro azulado para
-// las barras de autos, texto suave y línea fina para ejes y grilla.
-const TEXTO_SUAVE = "#6b6e76";
-const LINEA = "#e3e3e6";
-const NEGRO_AZULADO = "#1c1e26";
+// Colores cálidos de la paleta clásica (Ejemplo.png).
+const TEXTO_SUAVE = "#6b6558";
+const LINEA = "#e6dcc6";
+const BARRA_MARCA = "#f2c230";
 
-// Letras de los ejes: monoespaciadas, legibles desde una tablet apoyada.
 const LETRA_EJE = {
   fill: TEXTO_SUAVE,
   fontSize: 13,
-  fontFamily: "var(--font-mono, ui-monospace, monospace)",
 };
 
 // Alto del área del gráfico (el ancho lo pone la tarjeta).
@@ -49,9 +46,9 @@ function Globo({ active, payload, label, singular, plural }: GloboProps) {
   if (!active || !payload?.length) return null;
   const cantidad = Number(payload[0].value ?? 0);
   return (
-    <div className="rounded-sm border border-con-borde-fuerte bg-con-sup px-3 py-2 text-con-texto">
-      <p className="text-sm text-con-suave">{label}</p>
-      <p className="text-lg font-medium tabular-nums">
+    <div className="rounded-2xl border border-linea bg-crema-alta px-3.5 py-2.5 text-tinta shadow-md">
+      <p className="text-sm text-tinta-suave">{label}</p>
+      <p className="text-lg font-black tabular-nums">
         {cantidad} {cantidad === 1 ? singular : plural}
       </p>
     </div>
@@ -94,7 +91,7 @@ export function GraficoAutos({ serie, periodo }: AutosProps) {
               axisLine={false}
             />
             <Tooltip
-              cursor={{ fill: "rgba(28,30,38,0.05)" }}
+              cursor={{ fill: "rgba(14,14,14,0.05)" }}
               content={({ active, payload, label }) => (
                 <Globo
                   active={active}
@@ -107,8 +104,8 @@ export function GraficoAutos({ serie, periodo }: AutosProps) {
             />
             <Bar
               dataKey="cantidad"
-              fill={NEGRO_AZULADO}
-              radius={[2, 2, 0, 0]}
+              fill={BARRA_MARCA}
+              radius={[8, 8, 0, 0]}
               maxBarSize={56}
               isAnimationActive={false}
             />
@@ -150,7 +147,7 @@ export function GraficoServicios({ servicios }: ServiciosProps) {
               axisLine={false}
             />
             <Tooltip
-              cursor={{ fill: "rgba(28,30,38,0.05)" }}
+              cursor={{ fill: "rgba(14,14,14,0.05)" }}
               content={({ active, payload, label }) => (
                 <Globo
                   active={active}
@@ -163,7 +160,7 @@ export function GraficoServicios({ servicios }: ServiciosProps) {
             />
             <Bar
               dataKey="cantidad"
-              radius={[2, 2, 0, 0]}
+              radius={[8, 8, 0, 0]}
               maxBarSize={88}
               isAnimationActive={false}
               // Cada barra con el color de su área.

@@ -1,18 +1,15 @@
-// Barra para elegir qué período se mira: Semana / Mes (control segmentado de
-// esquinas rectas), flechas para ir al anterior o al siguiente con el nombre
-// del período en el medio, y "Hoy" para volver al período actual.
+// Barra para elegir período en /reportes: Semana / Mes, flechas y "Hoy".
+import { TARJETA } from "../../tema";
 import type { PeriodoReporte } from "../../types";
 
 interface Props {
   periodo: PeriodoReporte;
   onPeriodo: (periodo: PeriodoReporte) => void;
-  // Nombre del período ("Semana del 28 sep al 4 oct"); null mientras carga.
   etiqueta: string | null;
   onAnterior: () => void;
   onSiguiente: () => void;
   onHoy: () => void;
   puedeAnterior: boolean;
-  // No se puede pasar del período actual (el futuro siempre está vacío).
   puedeSiguiente: boolean;
   puedeHoy: boolean;
 }
@@ -23,7 +20,7 @@ const OPCIONES: { valor: PeriodoReporte; texto: string }[] = [
 ];
 
 const BOTON =
-  "con-foco inline-flex h-12 shrink-0 items-center justify-center rounded-sm border border-con-borde-fuerte bg-con-sup text-base font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-40 disabled:hover:bg-con-sup";
+  "con-foco inline-flex h-12 shrink-0 items-center justify-center rounded-2xl border border-linea bg-crema text-base font-bold text-tinta transition hover:bg-arena active:scale-95 disabled:opacity-40 disabled:hover:bg-crema";
 
 export function SelectorPeriodo({
   periodo,
@@ -37,11 +34,13 @@ export function SelectorPeriodo({
   puedeHoy,
 }: Props) {
   return (
-    <div className="flex flex-col gap-3 rounded-sm border border-con-borde bg-con-sup p-3 lg:flex-row lg:items-center lg:gap-6">
+    <div
+      className={`${TARJETA} flex flex-col gap-3 p-3 lg:flex-row lg:items-center lg:gap-6`}
+    >
       <div
         role="group"
         aria-label="Período"
-        className="flex shrink-0 rounded-sm border border-con-borde-fuerte p-0.5"
+        className="flex shrink-0 gap-1 rounded-2xl border border-linea bg-crema p-1"
       >
         {OPCIONES.map(({ valor, texto }) => {
           const elegido = valor === periodo;
@@ -51,10 +50,10 @@ export function SelectorPeriodo({
               type="button"
               aria-pressed={elegido}
               onClick={() => onPeriodo(valor)}
-              className={`con-foco h-11 flex-1 rounded-sm px-8 text-base font-medium transition-colors lg:flex-none ${
+              className={`con-foco h-11 flex-1 rounded-xl px-7 text-base font-bold transition lg:flex-none ${
                 elegido
-                  ? "bg-con-acento text-white"
-                  : "text-con-suave hover:bg-con-sup2 hover:text-con-texto"
+                  ? "bg-marca text-tinta shadow-sm"
+                  : "text-tinta-suave hover:bg-arena hover:text-tinta"
               }`}
             >
               {texto}
@@ -75,7 +74,7 @@ export function SelectorPeriodo({
         </button>
         <p
           aria-live="polite"
-          className="min-w-0 flex-1 text-center font-mono text-sm tracking-[0.02em] text-con-texto sm:text-base"
+          className="min-w-0 flex-1 text-center text-base font-bold text-tinta sm:text-lg"
         >
           {etiqueta ?? "…"}
         </p>

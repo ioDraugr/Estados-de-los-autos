@@ -1,8 +1,8 @@
 // Búsqueda y filtros (estado y área) de la lista de /admin.
-import { AREAS, NOMBRE_AREA } from "../dominio";
+import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import type { TipoServicio } from "../types";
 import type { FiltroEstado } from "./consola";
-import { ConsolaPunto } from "./ConsolaPunto";
+import { Cono } from "./Cono";
 
 interface Props {
   busqueda: string;
@@ -21,10 +21,10 @@ const ESTADOS: { clave: FiltroEstado; etiqueta: string }[] = [
 ];
 
 function chip(activo: boolean) {
-  return `con-foco inline-flex min-h-11 items-center gap-2 rounded-sm border px-3 text-[15px] font-medium transition-colors ${
+  return `con-foco inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[15px] font-bold transition ${
     activo
-      ? "border-con-acento bg-con-acento text-white"
-      : "border-con-borde-fuerte bg-con-sup text-con-texto hover:bg-con-sup2"
+      ? "border-marca bg-marca text-tinta shadow-[0_2px_8px_rgba(242,194,48,0.35)]"
+      : "border-linea bg-crema-alta text-tinta hover:bg-arena"
   }`;
 }
 
@@ -46,14 +46,14 @@ export function ConsolaFiltros({
           placeholder="Buscar marca, modelo, color o matrícula"
           aria-label="Buscar autos"
           autoComplete="off"
-          className="con-foco h-12 w-full min-w-0 rounded-sm border border-con-borde-fuerte bg-con-sup pr-12 pl-4 text-lg text-con-texto placeholder:text-con-suave"
+          className="con-foco h-12 w-full min-w-0 rounded-2xl border border-linea bg-crema-alta pr-12 pl-4 text-lg text-tinta shadow-[0_2px_8px_rgba(14,14,14,0.04)] placeholder:text-tinta-suave focus-visible:border-marca"
         />
         {busqueda && (
           <button
             type="button"
             onClick={() => onBusqueda("")}
             aria-label="Borrar búsqueda"
-            className="con-foco absolute top-1 right-1 flex h-10 w-10 items-center justify-center rounded-sm text-xl text-con-suave hover:bg-con-sup2 hover:text-con-texto"
+            className="con-foco absolute top-1 right-1 flex h-10 w-10 items-center justify-center rounded-xl text-xl text-tinta-suave hover:bg-arena hover:text-tinta"
           >
             ×
           </button>
@@ -91,7 +91,11 @@ export function ConsolaFiltros({
             onClick={() => onArea(area === tipo ? null : tipo)}
             className={chip(area === tipo)}
           >
-            <ConsolaPunto tipo={tipo} />
+            <Cono
+              color={COLOR_AREA[tipo]}
+              estado="esperando"
+              className="h-5 w-5 shrink-0"
+            />
             {NOMBRE_AREA[tipo]}
           </button>
         ))}

@@ -1,5 +1,7 @@
-// Cabecera de la consola de /admin: marca, título y las acciones globales.
-import { LogoML } from "./LogoML";
+// Cabecera de /admin: cabecera oscura curva con resplandor dorado, logo ML,
+// etiqueta y acciones globales (+ Nuevo auto, Configuración, Salir).
+import { BOTON_OSCURO } from "../tema";
+import { CabeceraCurva } from "./CabeceraCurva";
 
 interface Props {
   ocupado: boolean;
@@ -8,9 +10,6 @@ interface Props {
   onSalir: () => void;
 }
 
-const BOTON_NEUTRO =
-  "con-foco inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-con-borde-fuerte bg-con-sup px-4 text-base font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-50";
-
 export function ConsolaCabecera({
   ocupado,
   onNuevo,
@@ -18,18 +17,16 @@ export function ConsolaCabecera({
   onSalir,
 }: Props) {
   return (
-    <header className="flex shrink-0 items-center gap-3 border-b border-con-borde bg-con-sup px-3 py-3 sm:px-6">
-      <LogoML className="h-10 w-auto shrink-0" />
-      <h1 className="min-w-0 flex-1 truncate text-lg font-medium tracking-[-0.02em] text-con-texto sm:text-xl">
-        Autos en el taller
-      </h1>
-      {
+    <CabeceraCurva
+      alto="compacta"
+      etiqueta="Admin"
+      acciones={
         <>
           <button
             type="button"
             onClick={onNuevo}
             disabled={ocupado}
-            className="con-foco min-h-12 rounded-sm bg-con-acento px-4 text-base font-medium text-white transition-colors hover:bg-[#3a3d47] disabled:opacity-50"
+            className="min-h-11 rounded-2xl bg-marca px-4 py-2 text-base font-bold text-tinta transition hover:bg-[#e5b526] active:scale-95 disabled:opacity-50 sm:px-5"
           >
             + Nuevo auto
           </button>
@@ -37,7 +34,7 @@ export function ConsolaCabecera({
             type="button"
             onClick={onConfiguracion}
             aria-label="Configuración"
-            className={`${BOTON_NEUTRO} w-12 px-0 sm:w-auto sm:px-4`}
+            className={`${BOTON_OSCURO} inline-flex min-h-11 w-11 items-center justify-center gap-2 px-0 text-base sm:w-auto sm:px-4`}
           >
             <svg
               viewBox="0 0 24 24"
@@ -55,11 +52,15 @@ export function ConsolaCabecera({
             </svg>
             <span className="hidden sm:inline">Configuración</span>
           </button>
+          <button
+            type="button"
+            onClick={onSalir}
+            className={`${BOTON_OSCURO} min-h-11 px-4 py-2 text-base`}
+          >
+            Salir
+          </button>
         </>
       }
-      <button type="button" onClick={onSalir} className={BOTON_NEUTRO}>
-        Salir
-      </button>
-    </header>
+    />
   );
 }

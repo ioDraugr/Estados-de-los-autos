@@ -1,12 +1,11 @@
 // Selector de los tres estados de un servicio para /taller (General): alto
-// táctil de 56px. El activo lleva tilde y aria-pressed; el estado también va en
-// texto. El color del segmento activo cambia con transition-colors.
+// táctil de 56px, estética crema + oro + verde.
 import type { EstadoServicio } from "../types";
 
 interface Props {
   estado: EstadoServicio;
   disabled: boolean;
-  etiqueta: string; // "Instalación de Chevrolet Onix", para lectores de pantalla
+  etiqueta: string;
   onCambiar: (estado: EstadoServicio) => void;
 }
 
@@ -14,17 +13,17 @@ const OPCIONES: { estado: EstadoServicio; texto: string; activa: string }[] = [
   {
     estado: "esperando",
     texto: "Esperando",
-    activa: "bg-[#e8e8eb] text-con-texto",
+    activa: "bg-tinta text-white shadow-sm",
   },
   {
     estado: "en_proceso",
     texto: "En proceso",
-    activa: "bg-con-acento text-white",
+    activa: "bg-marca text-tinta shadow-sm",
   },
   {
     estado: "terminado",
     texto: "Terminado",
-    activa: "bg-con-listo text-white",
+    activa: "bg-listo text-white shadow-sm",
   },
 ];
 
@@ -38,7 +37,7 @@ export function TallerEstados({
     <div
       role="group"
       aria-label={`Estado de ${etiqueta}`}
-      className="grid grid-cols-3 gap-1 rounded-sm border border-con-borde bg-con-fondo p-1"
+      className="grid grid-cols-3 gap-1.5 rounded-2xl border border-linea bg-crema p-1.5"
     >
       {OPCIONES.map(({ estado: e, texto, activa }) => {
         const activo = e === estado;
@@ -52,10 +51,10 @@ export function TallerEstados({
             onClick={() => {
               if (!activo) onCambiar(e);
             }}
-            className={`con-foco flex min-h-14 items-center justify-center gap-1.5 rounded-sm px-1 text-[15px] font-medium transition-colors duration-200 disabled:opacity-60 sm:text-base ${
+            className={`con-foco flex min-h-14 items-center justify-center gap-1.5 rounded-xl px-1 text-[15px] font-bold transition disabled:opacity-60 sm:text-base ${
               activo
                 ? activa
-                : "text-con-suave hover:bg-con-sup2 hover:text-con-texto"
+                : "text-tinta-suave hover:bg-arena hover:text-tinta"
             }`}
           >
             {activo && <span aria-hidden="true">✓</span>}

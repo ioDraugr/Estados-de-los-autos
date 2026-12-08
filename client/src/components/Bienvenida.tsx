@@ -1,30 +1,25 @@
-// Pantalla de bienvenida del showroom (modo kiosko): un cartel a pantalla
-// completa que invita a tocar. Al tocar en cualquier parte muestra la lista de
-// autos (lo maneja Display con onTocar). Los datos de /display siguen
-// cargándose de fondo mientras se ve este cartel, y de ahí salen la frase
-// rotativa y la cápsula con el taller en vivo.
+// Pantalla de bienvenida del showroom (modo kiosko): cabecera oscura curva
+// con resplandor dorado sobre el fondo crema, conservando el emblema ML 3D
+// giratorio, las frases rotativas, la cápsula en vivo y el anuncio de "listo".
 import type { ReactNode } from "react";
 import type { Vehiculo } from "../types";
 import { CabeceraCurva } from "./CabeceraCurva";
 import { CapsulaTaller } from "./CapsulaTaller";
 import { EmblemaML } from "./EmblemaML";
+import { Flecha } from "./Flecha";
 import { FraseRotativa } from "./FraseRotativa";
 
 interface Props {
   onTocar: () => void;
-  // La lista de /display; null mientras todavía no llegó (ahí no hay cápsula,
-  // para no mostrar "sin autos" antes de saberlo).
+  // La lista de /display; null mientras todavía no llegó.
   vehiculos: Vehiculo[] | null;
   // Frases de Configuración; vacía = no se muestra ninguna.
   frases: string[];
-  // Aviso que, mientras venga, ocupa el lugar de la cápsula sobre el
-  // horizonte (ej. "tal auto está listo para retirar").
+  // Aviso que, mientras venga, ocupa el lugar de la cápsula en el pie.
   anuncio?: ReactNode;
 }
 
 export function Bienvenida({ onTocar, vehiculos, frases, anuncio }: Props) {
-  // Lo que va apoyado sobre el horizonte: el anuncio si hay uno, si no la
-  // cápsula con los números del taller.
   const pie =
     anuncio ?? (vehiculos ? <CapsulaTaller vehiculos={vehiculos} /> : null);
 
@@ -32,38 +27,45 @@ export function Bienvenida({ onTocar, vehiculos, frases, anuncio }: Props) {
     <button
       type="button"
       onClick={onTocar}
-      className="flex min-h-full w-full flex-col bg-tinta text-left"
+      className="flex min-h-full w-full flex-col bg-crema pb-6 text-left sm:pb-10"
     >
       <CabeceraCurva alto="hero" conos pie={pie}>
+        {/* Rombo giratorio animado 3D del inicio */}
         <EmblemaML />
 
-        {/* Los textos entran subiendo, escalonados, después del emblema. */}
-        <p
-          className="animate-subir text-lg font-semibold tracking-[-0.01em] text-marca sm:text-xl lg:text-[22px] 2xl:text-2xl"
+        {/* "TALLER ML" entre dos líneas doradas, como en Ejemplo.png. */}
+        <div
+          className="animate-subir flex items-center gap-4 sm:gap-6"
           style={{ animationDelay: "0.1s" }}
         >
-          Taller ML
-        </p>
+          <span className="h-0.5 w-10 rounded-full bg-marca sm:w-16" />
+          <p className="text-base font-bold tracking-[0.3em] text-marca uppercase sm:text-xl xl:text-2xl">
+            Taller ML
+          </p>
+          <span className="h-0.5 w-10 rounded-full bg-marca sm:w-16" />
+        </div>
 
-        {/* Degradé de marfil a lino y tracking muy apretado, como la maqueta.
-            El pb evita que el degradé recorte la cola de los signos. */}
         <h1
-          className="animate-subir mt-1 pb-[0.06em] text-5xl leading-[1.02] font-[650] tracking-[-0.055em] text-balance texto-degrade sm:mt-2 sm:text-7xl lg:text-8xl xl:text-9xl bajo:mt-1 bajo:text-5xl"
-          style={{ animationDelay: "0.25s" }}
+          className="animate-subir mt-2 text-5xl leading-[1.04] font-black tracking-tight text-balance text-white sm:mt-3 sm:text-7xl lg:text-8xl xl:text-9xl bajo:mt-1 bajo:text-5xl"
+          style={{ animationDelay: "0.22s" }}
         >
           ¿Cómo va tu auto?
         </h1>
 
         <p
-          className="animate-subir mt-2 text-xl tracking-[-0.015em] text-crema/60 sm:mt-3 sm:text-2xl lg:text-[28px] 2xl:text-3xl bajo:mt-1 bajo:text-xl"
-          style={{ animationDelay: "0.4s" }}
+          className="animate-subir mt-2 text-xl text-white/60 sm:mt-3 sm:text-3xl lg:text-4xl bajo:mt-1 bajo:text-xl"
+          style={{ animationDelay: "0.35s" }}
         >
           Tocá para ver el estado
         </p>
 
-        {/* Debajo de la invitación, una frase que va cambiando (reemplaza a
-            la flecha que subía y bajaba). */}
         <FraseRotativa frases={frases} />
+
+        {/* Flecha dorada flotante invitando a tocar */}
+        <Flecha
+          direccion="abajo"
+          className="animate-flotar mt-3 h-9 w-9 text-marca sm:mt-5 sm:h-12 sm:w-12 bajo:hidden"
+        />
       </CabeceraCurva>
     </button>
   );

@@ -23,10 +23,13 @@ import {
   leerPinReportes,
 } from "../sesion";
 import type { PeriodoReporte, Reporte } from "../types";
+import { AVISO_ERROR, BOTON_OSCURO, BOTON_SUAVE, TARJETA } from "../tema";
+import { CabeceraCurva } from "../components/CabeceraCurva";
 import { CambiarPin } from "../components/CambiarPin";
 import { ConsolaVentana } from "../components/ConsolaVentana";
 import { LogoML } from "../components/LogoML";
 import { PinLogin } from "../components/PinLogin";
+import { TituloSeccion } from "../components/TituloSeccion";
 import { AutosLentos } from "../components/reportes/AutosLentos";
 import { CrearPinReportes } from "../components/reportes/CrearPinReportes";
 import {
@@ -35,9 +38,6 @@ import {
 } from "../components/reportes/Graficos";
 import { SelectorPeriodo } from "../components/reportes/SelectorPeriodo";
 import { TiemposPromedio } from "../components/reportes/TiemposPromedio";
-
-const BOTON_NEUTRO =
-  "con-foco inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border border-con-borde-fuerte bg-con-sup px-4 text-base font-medium text-con-texto transition-colors hover:bg-con-sup2 disabled:opacity-50";
 
 // En qué pantalla está: preguntando al server si ya hay PIN del dueño, sin
 // conexión para saberlo, creándolo, ingresándolo o ya adentro.
@@ -93,21 +93,21 @@ export function Reportes() {
     );
   }
 
-  // Consultando o sin conexión: pantalla clara, con el mismo estilo de la consola.
+  // Consultando o sin conexión: pantalla crema con logo ML.
   return (
-    <div className="tema-consola flex min-h-full flex-col items-center justify-center gap-6 bg-con-fondo px-6 py-8 text-center text-con-texto">
-      <LogoML className="h-12 w-auto sm:h-[50px]" />
+    <div className="flex min-h-full flex-col items-center justify-center gap-6 bg-crema px-6 py-8 text-center text-tinta">
+      <LogoML className="h-14 w-auto sm:h-16" />
       {acceso === "consultando" ? (
-        <p className="text-xl font-light text-con-suave">Cargando…</p>
+        <p className="text-xl text-tinta-suave">Cargando…</p>
       ) : (
         <>
-          <p className="max-w-md rounded-sm border border-con-peligro/60 bg-con-peligro/10 px-4 py-3 text-lg font-medium text-[#8f1d17]">
+          <p className={`${AVISO_ERROR} max-w-md px-5 py-3 text-lg`}>
             No se pudo conectar con el servidor.
           </p>
           <button
             type="button"
             onClick={consultarAcceso}
-            className={BOTON_NEUTRO}
+            className={`${BOTON_SUAVE} px-6 text-base`}
           >
             Reintentar
           </button>
@@ -177,32 +177,35 @@ function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
     reporte !== null && reporte.desde <= hoy && hoy <= reporte.hasta;
 
   return (
-    <div className="min-h-full bg-con-fondo tracking-[-0.01em] text-con-texto">
-      <header className="flex items-center gap-3 border-b border-con-borde bg-con-sup px-3 py-3 sm:px-6">
-        <LogoML className="h-10 w-auto shrink-0" />
-        <span className="invisible min-w-0 flex-1 truncate font-mono sm:visible text-xs tracking-[0.08em] text-con-suave uppercase sm:text-sm">
-          Reportes
-        </span>
-        <button
-          type="button"
-          onClick={() => setCambiandoPin(true)}
-          className={BOTON_NEUTRO}
-        >
-          Cambiar PIN
-        </button>
-        <button type="button" onClick={onSalir} className={BOTON_NEUTRO}>
-          Salir
-        </button>
-      </header>
+    <div className="min-h-full bg-crema text-tinta">
+      <CabeceraCurva
+        alto="compacta"
+        etiqueta="Reportes"
+        acciones={
+          <>
+            <button
+              type="button"
+              onClick={() => setCambiandoPin(true)}
+              className={`${BOTON_OSCURO} min-h-11 px-4 py-2 text-base`}
+            >
+              Cambiar PIN
+            </button>
+            <button
+              type="button"
+              onClick={onSalir}
+              className={`${BOTON_OSCURO} min-h-11 px-4 py-2 text-base`}
+            >
+              Salir
+            </button>
+          </>
+        }
+      />
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 pt-8 pb-12 sm:px-8 sm:pt-12 sm:pb-16">
-        <h1 className="text-3xl font-normal tracking-[-0.025em] sm:text-4xl">
-          Reportes
-        </h1>
-        <p className="mt-2 text-base text-con-suave sm:text-lg">
-          Cómo rindió el taller: autos atendidos, servicios terminados y
-          tiempos.
-        </p>
+      <main className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16">
+        <TituloSeccion
+          titulo="Reportes"
+          ayuda="Cómo rindió el taller: autos atendidos, servicios terminados y tiempos."
+        />
 
         <div className="mt-6 sm:mt-8">
           <SelectorPeriodo
@@ -223,13 +226,13 @@ function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
         {error && (
           <div
             role="alert"
-            className="mt-6 flex flex-wrap items-center justify-center gap-4 rounded-sm border border-con-peligro/60 bg-con-peligro/10 px-4 py-3 text-lg font-medium text-[#8f1d17] sm:mt-8"
+            className={`${AVISO_ERROR} mt-6 flex flex-wrap items-center justify-center gap-4 px-5 py-3 text-lg sm:mt-8`}
           >
             <span>{error}</span>
             <button
               type="button"
               onClick={() => setIntento((n) => n + 1)}
-              className={BOTON_NEUTRO}
+              className={`${BOTON_SUAVE} px-5 text-base`}
             >
               Reintentar
             </button>
@@ -238,7 +241,7 @@ function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
 
         {reporte === null ? (
           !error && (
-            <p className="mt-6 rounded-sm border border-con-borde bg-con-sup p-10 text-center text-xl font-light text-con-suave sm:mt-8 sm:p-16">
+            <p className={`${TARJETA} mt-6 p-10 text-center text-xl text-tinta-suave sm:mt-8 sm:p-16`}>
               Cargando…
             </p>
           )
@@ -291,11 +294,11 @@ function ContenidoReporte({ reporte }: { reporte: Reporte }) {
 
   if (reporte.autosAtendidos.total === 0 && servicios === 0) {
     return (
-      <div className="mt-6 rounded-sm border border-con-borde bg-con-sup px-6 py-14 text-center sm:mt-8 sm:py-20">
-        <p className="text-2xl font-light tracking-[-0.02em] text-con-texto sm:text-3xl">
+      <div className={`${TARJETA} mt-6 px-6 py-14 text-center sm:mt-8 sm:py-20`}>
+        <p className="text-2xl font-black tracking-tight text-tinta sm:text-3xl">
           Sin trabajos terminados en este período.
         </p>
-        <p className="mt-2 text-base text-con-suave sm:text-lg">
+        <p className="mt-2 text-base text-tinta-suave sm:text-lg">
           Probá con otro período con las flechas, o cambiá entre semana y mes.
         </p>
       </div>
@@ -304,7 +307,7 @@ function ContenidoReporte({ reporte }: { reporte: Reporte }) {
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-1 divide-y divide-con-borde rounded-sm border border-con-borde bg-con-sup sm:mt-8 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-3 sm:gap-6">
         <Numero
           titulo="Autos atendidos"
           valor={String(reporte.autosAtendidos.total)}
@@ -322,7 +325,7 @@ function ContenidoReporte({ reporte }: { reporte: Reporte }) {
         />
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-2">
         <GraficoAutos
           serie={reporte.autosAtendidos.serie}
           periodo={reporte.periodo}
@@ -341,22 +344,22 @@ interface NumeroProps {
   ayuda: string;
 }
 
-// Celda de la franja de KPIs: etiqueta, número grande liviano y una ayuda.
+// Tarjeta de KPI: etiqueta, número grande y ayuda.
 function Numero({ titulo, valor, ayuda }: NumeroProps) {
   const esNumero = /^\d/.test(valor);
   return (
-    <section className="flex flex-col p-5 sm:p-7">
-      <h3 className="font-mono text-xs tracking-[0.08em] text-con-suave uppercase">
+    <section className={`${TARJETA} flex flex-col p-5 sm:p-7`}>
+      <h3 className="text-xs font-bold tracking-wider text-tinta-suave uppercase">
         {titulo}
       </h3>
       <p
-        className={`mt-3 leading-none font-light tracking-[-0.04em] text-con-texto tabular-nums ${
+        className={`mt-3 leading-none font-black tracking-tight text-tinta tabular-nums ${
           esNumero ? "text-5xl sm:text-6xl" : "text-3xl sm:text-4xl"
         }`}
       >
         {valor}
       </p>
-      <p className="mt-3 text-sm text-con-suave">{ayuda}</p>
+      <p className="mt-3 text-sm text-tinta-suave">{ayuda}</p>
     </section>
   );
 }

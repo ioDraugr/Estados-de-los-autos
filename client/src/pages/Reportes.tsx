@@ -1,12 +1,3 @@
-// Vista /reportes: cómo rinde el taller, para el dueño. Tiene su PIN propio,
-// distinto del de /admin y /taller (los vendedores no entran). Si todavía no
-// existe, se crea acá pidiendo también el PIN de administración
-// (components/reportes/CrearPinReportes.tsx).
-// Ya adentro: elegir semana o mes y moverse entre períodos; números grandes
-// arriba (autos atendidos, servicios terminados, tiempo promedio), dos
-// gráficos de barras, el tiempo promedio de cada servicio y los autos que más
-// tardaron. Sin tiempo real: el reporte se pide al cambiar de período.
-// Pensada para PC o tablet, con la misma estética de consola que /admin.
 import { useCallback, useEffect, useState } from "react";
 import {
   NoAutorizado,
@@ -39,19 +30,13 @@ import {
 import { SelectorPeriodo } from "../components/reportes/SelectorPeriodo";
 import { TiemposPromedio } from "../components/reportes/TiemposPromedio";
 
-// En qué pantalla está: preguntando al server si ya hay PIN del dueño, sin
-// conexión para saberlo, creándolo, ingresándolo o ya adentro.
 type Acceso = "consultando" | "sinConexion" | "crear" | "ingresar" | "adentro";
 
 export function Reportes() {
-  // Con el PIN ya guardado en esta pestaña se entra directo; si no sirve, el
-  // primer reporte da 401 y se vuelve a consultar.
   const [acceso, setAcceso] = useState<Acceso>(() =>
     leerPinReportes() !== null ? "adentro" : "consultando",
   );
 
-  // ¿Existe el PIN del dueño? Decide entre crearlo o ingresarlo. Estable,
-  // porque el panel lo usa cuando el PIN guardado deja de servir.
   const consultarAcceso = useCallback(async () => {
     setAcceso("consultando");
     try {
@@ -93,7 +78,6 @@ export function Reportes() {
     );
   }
 
-  // Consultando o sin conexión: pantalla crema con logo ML.
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-6 bg-crema px-6 py-8 text-center text-tinta">
       <LogoML className="h-14 w-auto sm:h-16" />
@@ -133,14 +117,9 @@ interface PanelProps {
 
 function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
   const [periodo, setPeriodo] = useState<PeriodoReporte>("semana");
-  // Un día cualquiera del período que se mira; null = el de hoy.
   const [fecha, setFecha] = useState<string | null>(null);
-  // Para "Reintentar" después de un error: cambia la clave y se vuelve a pedir.
   const [intento, setIntento] = useState(0);
-  // El último reporte que llegó: se sigue viendo (atenuado) mientras carga el
-  // del período nuevo, así la pantalla no salta al tocar las flechas.
   const [reporte, setReporte] = useState<Reporte | null>(null);
-  // Qué pedido terminó último (su clave) y si dio error.
   const [respuesta, setRespuesta] = useState<{
     clave: string;
     error: string | null;
@@ -152,8 +131,6 @@ function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
   const error = cargando ? null : respuesta.error;
 
   useEffect(() => {
-    // Si se cambia de período antes de que llegue la respuesta, la vieja se
-    // descarta.
     let vigente = true;
     obtenerReporte(periodo, fecha)
       .then((r) => {
@@ -172,7 +149,6 @@ function PanelReportes({ onNoAutorizado, onSalir }: PanelProps) {
   }, [clave, periodo, fecha, onNoAutorizado]);
 
   const hoy = diaDeHoy();
-  // ¿El reporte en pantalla es el del período de hoy?
   const esActual =
     reporte !== null && reporte.desde <= hoy && hoy <= reporte.hasta;
 
@@ -281,7 +257,6 @@ function ContenidoReporte({ reporte }: { reporte: Reporte }) {
     (suma, s) => suma + s.cantidad,
     0,
   );
-  // Promedio general: el de cada área pesado por cuántos servicios lo forman.
   const muestras = reporte.tiempoPromedioPorTipo.reduce(
     (suma, t) => suma + t.muestras,
     0,
@@ -344,7 +319,6 @@ interface NumeroProps {
   ayuda: string;
 }
 
-// Tarjeta de KPI: etiqueta, número grande y ayuda.
 function Numero({ titulo, valor, ayuda }: NumeroProps) {
   const esNumero = /^\d/.test(valor);
   return (

@@ -1,5 +1,3 @@
-// Frases de la bienvenida del showroom: el ajuste (lista, una frase por línea en
-// config) y GET /api/frases, pública y con solo las frases.
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, describe, test } from "node:test";
@@ -20,7 +18,6 @@ function borrarFrases(): void {
   db.prepare("DELETE FROM config WHERE clave = ?").run(CLAVE);
 }
 
-// Lo que quedó guardado en config, tal cual.
 function crudo(): string | undefined {
   const fila = db.prepare("SELECT valor FROM config WHERE clave = ?").get(CLAVE) as
     | { valor: string }
@@ -87,8 +84,6 @@ describe("GET /api/frases", () => {
   let base = "";
   let cerrar: () => void = () => {};
 
-  // Solo la ruta, en un server descartable en un puerto libre: sin exigirPin ni
-  // nada más delante, como en index.ts.
   before(async () => {
     const app = express();
     app.use(rutaFrases);

@@ -1,12 +1,3 @@
-// Primera vez en /reportes: todavía no hay PIN del dueño y hay que crearlo.
-// Tres pasos con el mismo teclado del login (PinLogin):
-//   1. el PIN de administración (el de /admin), así no lo crea el primero que
-//      llega; se valida contra el server pero NO se guarda en ningún lado,
-//   2. el PIN de reportes nuevo (de 4 a 8 números, distinto del de /admin),
-//   3. el mismo otra vez, para confirmarlo. Recién ahí se crea en el server y
-//      queda guardado como sesión de reportes.
-// "Volver a empezar" (pasos 2 y 3) le pide al padre que vuelva a preguntar si
-// ya existe el PIN: así, si otro lo creó mientras tanto, se pasa a ingresarlo.
 import { useState } from "react";
 import { crearPinReportes, login, type ResultadoLogin } from "../../api";
 import { guardarPinReportes } from "../../sesion";
@@ -16,17 +7,14 @@ import { PinLogin } from "../PinLogin";
 const PIN_VALIDO = /^\d{4,8}$/;
 
 interface Props {
-  // El PIN se creó y ya quedó guardado: entrar a los reportes.
   onCreado: () => void;
   onVolverAEmpezar: () => void;
 }
 
-// Un rechazo de un paso local (no hay bloqueo: no se le pregunta al server).
 function rechazo(mensaje: string): ResultadoLogin {
   return { ok: false, bloqueado: false, mensaje };
 }
 
-// Pasos 1 y 2 no guardan nada: el PIN queda en el estado de esta pantalla.
 function noGuardar() {}
 
 export function CrearPinReportes({ onCreado, onVolverAEmpezar }: Props) {

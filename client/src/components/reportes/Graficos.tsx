@@ -1,9 +1,3 @@
-// Los dos gráficos de barras de /reportes (Recharts), en paneles de consola:
-//   - autos atendidos por día (semana) o por semana (mes),
-//   - servicios terminados por área, cada barra con el color de su área.
-// Sin animaciones (isAnimationActive={false}): el reporte se lee de una, y así
-// no hay nada que respetar con prefers-reduced-motion. El globito al tocar una
-// barra es cuadrado, blanco y en español ("3 autos", "1 servicio").
 import {
   Bar,
   BarChart,
@@ -20,7 +14,6 @@ import { COLOR_AREA, NOMBRE_AREA } from "../../dominio";
 import type { BarraAutos, TipoServicio } from "../../types";
 import { PanelReporte } from "./PanelReporte";
 
-// Colores cálidos de la paleta clásica (Ejemplo.png).
 const TEXTO_SUAVE = "#6b6558";
 const LINEA = "#e6dcc6";
 const BARRA_MARCA = "#f2c230";
@@ -30,10 +23,8 @@ const LETRA_EJE = {
   fontSize: 13,
 };
 
-// Alto del área del gráfico (el ancho lo pone la tarjeta).
 const ALTO = 300;
 
-// Lo que se usa de lo que Recharts le pasa al contenido del Tooltip.
 type DatosGlobo = Pick<TooltipContentProps, "active" | "payload" | "label">;
 
 interface GloboProps extends DatosGlobo {
@@ -41,7 +32,6 @@ interface GloboProps extends DatosGlobo {
   plural: string;
 }
 
-// Globito al tocar una barra: el nombre de la barra y la cantidad con su unidad.
 function Globo({ active, payload, label, singular, plural }: GloboProps) {
   if (!active || !payload?.length) return null;
   const cantidad = Number(payload[0].value ?? 0);
@@ -163,7 +153,6 @@ export function GraficoServicios({ servicios }: ServiciosProps) {
               radius={[8, 8, 0, 0]}
               maxBarSize={88}
               isAnimationActive={false}
-              // Cada barra con el color de su área.
               shape={(props: BarShapeProps) => (
                 <Rectangle
                   {...props}

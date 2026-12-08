@@ -1,5 +1,3 @@
-// Elección de sector (modo Por sector): tres tarjetas grandes con conos y
-// contadores de lo pendiente.
 import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import { TARJETA } from "../tema";
 import type { TipoServicio, Vehiculo } from "../types";

@@ -1,4 +1,3 @@
-// Conmutador de sector de /taller: tres pills grandes con conos de colores.
 import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import type { TipoServicio } from "../types";
 import { Cono } from "./Cono";

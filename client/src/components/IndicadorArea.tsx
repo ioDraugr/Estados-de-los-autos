@@ -1,17 +1,9 @@
-// Indicador plano del área de un servicio para las vistas del personal
-// (/taller, /admin, Configuración): un círculo sólido del color del área
-// (rojo, azul o amarillo). Reemplaza al cono ilustrado; /display sigue con Cono.
-// El estado "en proceso" se marca sin animación con un anillo estático
-// alrededor; "terminado" se atenúa y lleva un tilde. El estado también viaja
-// en el texto accesible, no solo en el color.
 import { COLOR_AREA, NOMBRE_AREA, NOMBRE_ESTADO } from "../dominio";
 import type { EstadoServicio, TipoServicio } from "../types";
 
 interface Props {
   tipo: TipoServicio;
-  // Si se pasa, se suma al texto accesible ("Instalación, en proceso").
   estado?: EstadoServicio;
-  // "ficha" es la versión grande del detalle; "tarjeta", la de las listas.
   tamano?: "tarjeta" | "ficha";
   className?: string;
 }

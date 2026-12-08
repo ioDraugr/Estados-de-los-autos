@@ -1,5 +1,3 @@
-// Base de datos SQLite local (un solo archivo). Crea las tablas si no existen.
-// El esquema sigue el modelo de datos del CLAUDE.md.
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,15 +6,10 @@ import { MODO_DEMO, exigirBaseDemo } from "./demo.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// El archivo de la base queda en server/data/taller.db, salvo que se indique
-// otro con la env var DB_PATH (sirve para probar contra una base descartable
-// sin tocar la real). La carpeta no está en git (la base es local), así que la
-// creamos si falta. Se exporta para ubicar los backups al lado (respaldos.ts).
 export const rutaDb = process.env.DB_PATH
   ? resolve(process.env.DB_PATH)
   : join(__dirname, "..", "data", "taller.db");
-// Con MODO_DEMO solo se acepta una base llamada demo.db (ver demo.ts): se corta
-// ANTES de crear carpetas o abrir nada.
+// Debe correr antes de crear carpetas o abrir la base para no tocar la real en modo demo.
 exigirBaseDemo(MODO_DEMO, process.env.DB_PATH, rutaDb);
 mkdirSync(dirname(rutaDb), { recursive: true });
 
@@ -43,24 +36,15 @@ db.exec(`
     actualizado_en TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
-  -- Config general del taller (clave/valor). Guarda el PIN de /admin, entre otros.
   CREATE TABLE IF NOT EXISTS config (
     clave TEXT PRIMARY KEY,
     valor TEXT NOT NULL
   );
 
-  -- Cola de avisos automáticos por WhatsApp (ver avisos.ts y postventa.ts).
-  -- Cada aviso sale a lo sumo una vez por auto (UNIQUE). Las fechas van en UTC
-  -- con el mismo formato que datetime('now'), así se comparan como texto.
   ${tablaAvisos("avisos")}
 
-  -- El despachador busca siempre "pendientes que ya vencieron".
   CREATE INDEX IF NOT EXISTS avisos_por_vencer ON avisos (estado, enviar_en);
 
-  -- Historial de cambios para los reportes que vienen (ver historial.ts). Solo se
-  -- agregan filas, nunca se editan ni se borran. En ingreso/retiro no hay servicio
-  -- (servicio_id y tipo_servicio quedan NULL); el tipo se copia para que los
-  -- reportes no necesiten joins. La fecha va en UTC con el formato de datetime('now').
   CREATE TABLE IF NOT EXISTS historial (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     vehiculo_id     INTEGER NOT NULL REFERENCES vehiculos(id) ON DELETE CASCADE,
@@ -74,32 +58,18 @@ db.exec(`
     fecha           TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
-  -- Los reportes van a pedir "lo que pasó entre tal y tal fecha" o "lo de este auto".
   CREATE INDEX IF NOT EXISTS historial_por_fecha ON historial (fecha);
   CREATE INDEX IF NOT EXISTS historial_por_vehiculo ON historial (vehiculo_id);
 `);
 
-// --- Migraciones sobre bases que ya existían ---
-// CREATE TABLE IF NOT EXISTS no agrega columnas nuevas a una tabla vieja, así que
-// las sumamos a mano si faltan (soft delete de autos y de servicios, y el
-// celular opcional del cliente para los avisos por WhatsApp).
 agregarColumnaSiFalta("vehiculos", "retirado_en", "TEXT");
 agregarColumnaSiFalta("servicios", "eliminado_en", "TEXT");
 agregarColumnaSiFalta("vehiculos", "telefono", "TEXT");
-// Si el cliente aceptó recibir los mensajes de post-venta (reseña, mantenimiento).
-// Los autos cargados antes de la casilla quedan en 0: nadie les preguntó.
 agregarColumnaSiFalta("vehiculos", "acepta_whatsapp", "INTEGER NOT NULL DEFAULT 0");
-// La post-venta sumó dos tipos de aviso al CHECK de la tabla avisos.
 ampliarTiposDeAvisos();
 
-// PIN inicial de /admin. Se puede fijar el primero con la env var ADMIN_PIN;
-// después vive en la base (config) y no se vuelve a tocar.
 sembrarPinSiFalta();
 
-// La tabla de avisos, con el nombre que se pida: la usa el CREATE de arriba y la
-// migración de abajo, así las dos quedan siempre iguales.
-// Tipos: los del taller (ingreso, en_proceso, listo) y los de post-venta
-// (resena, mantenimiento).
 function tablaAvisos(nombre: string): string {
   return `CREATE TABLE IF NOT EXISTS ${nombre} (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -117,13 +87,8 @@ function tablaAvisos(nombre: string): string {
   );`;
 }
 
-// SQLite no deja cambiar un CHECK: si la tabla avisos es de antes de la
-// post-venta (su CREATE no menciona 'resena'), se arma una nueva con el CHECK
-// ampliado, se copian todas las filas (con sus ids) y se cambia por la vieja.
-// Todo en una transacción: si algo falla, queda la tabla vieja intacta.
-// Las claves foráneas se apagan mientras tanto (no se pueden tocar dentro de
-// una transacción) y al final se revisa que no haya quedado ninguna rota.
-// Ninguna otra tabla ni trigger apunta a avisos, así que el cambio no los toca.
+// SQLite no permite modificar un CHECK con ALTER TABLE: recrea la tabla en una
+// transacción. foreign_keys se apaga fuera porque SQLite ignora el pragma dentro.
 function ampliarTiposDeAvisos(): void {
   const fila = db
     .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'avisos'")
@@ -135,8 +100,7 @@ function ampliarTiposDeAvisos(): void {
   db.pragma("foreign_keys = OFF");
   try {
     db.transaction(() => {
-      // El contador de ids (AUTOINCREMENT) sigue donde estaba: un aviso nuevo
-      // nunca repite el id de uno viejo, aunque se haya borrado.
+      // Preserva el contador AUTOINCREMENT para no reutilizar ids previos.
       const contador = db
         .prepare("SELECT seq FROM sqlite_sequence WHERE name = 'avisos'")
         .get() as { seq: number } | undefined;
@@ -169,7 +133,6 @@ function ampliarTiposDeAvisos(): void {
   console.log("Base: la tabla de avisos ahora acepta los de post-venta (reseña y mantenimiento).");
 }
 
-// Agrega `columna` a `tabla` solo si todavía no existe.
 function agregarColumnaSiFalta(tabla: string, columna: string, tipo: string): void {
   const columnas = db.prepare(`PRAGMA table_info(${tabla})`).all() as {
     name: string;
@@ -179,8 +142,6 @@ function agregarColumnaSiFalta(tabla: string, columna: string, tipo: string): vo
   }
 }
 
-// Deja el PIN en config si no hay uno guardado. INSERT OR IGNORE para no pisar
-// un PIN ya elegido.
 function sembrarPinSiFalta(): void {
   const pinInicial = process.env.ADMIN_PIN ?? "1234";
   db.prepare("INSERT OR IGNORE INTO config (clave, valor) VALUES ('pin', ?)").run(

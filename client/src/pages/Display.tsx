@@ -1,17 +1,3 @@
-// Vista /display: pantalla del showroom para clientes (solo lectura, modo kiosko).
-// Fase 4: tiempo real con Socket.IO. Ante un cambio en /admin, el server emite un
-// evento y acá volvemos a pedir la lista al instante. El poll de 30 s se mantiene
-// como red de seguridad para el paso del tiempo (que un auto terminado se oculte
-// solo al cruzar las horas) y por si el socket estuvo caído.
-//
-// Además, un "atractor" de kiosko: primero se ve la pantalla de bienvenida y
-// recién al tocar aparece la lista. Los datos cargan de fondo igual (poll +
-// socket siempre vivos), así al tocar la lista ya está fresca. Tras un rato sin
-// tocar, vuelve sola a la bienvenida para el próximo cliente.
-//
-// Cuando un auto queda listo (todos sus servicios terminados) la bienvenida lo
-// anuncia en dorado unos segundos: la cola y la comparación entre una carga y
-// la siguiente viven en useAnunciosListo.
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import type { Vehiculo } from "../types";
@@ -29,7 +15,6 @@ import { TituloSeccion } from "../components/TituloSeccion";
 // desaparezca solo en una pantalla que nunca se recarga a mano.
 const MS_REFRESCO = 30_000;
 
-// Tras este tiempo sin que nadie toque la lista, se vuelve solo a la bienvenida.
 const MS_INACTIVIDAD = 60_000;
 
 export function Display() {
@@ -37,14 +22,10 @@ export function Display() {
   const [vehiculos, setVehiculos] = useState<Vehiculo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [sinConexion, setSinConexion] = useState(false);
-  // Arranca en la pantalla de bienvenida; el toque la pasa a la lista.
   const [bienvenida, setBienvenida] = useState(true);
-  // Frases rotativas de la bienvenida (se editan en /admin → Configuración).
   const [frases, setFrases] = useState<string[]>([]);
   // Si ya llegaron datos alguna vez. En un ref para no re-disparar el efecto.
   const huboDatos = useRef(false);
-  // Anuncios de "listo para retirar": solo se encolan mientras se ve la
-  // bienvenida (es el único lugar donde se muestran).
   const { anuncio, registrar, descartar } = useAnunciosListo(bienvenida);
 
   function volverAInicio() {
@@ -59,8 +40,6 @@ export function Display() {
       try {
         const datos = await obtenerVehiculos();
         if (!vigente) return;
-        // Antes de guardarla, se compara con la anterior para ver si algún
-        // auto acaba de quedar listo (la primera carga no anuncia nada).
         registrar(datos);
         setVehiculos(datos);
         setSinConexion(false);
@@ -75,8 +54,6 @@ export function Display() {
       }
     }
 
-    // Las frases de la bienvenida. Si falla, quedan las últimas que llegaron:
-    // un corte no tiene que dejar la pantalla sin frases ni romperla.
     async function cargarFrases() {
       try {
         const lista = await obtenerFrases();
@@ -90,11 +67,6 @@ export function Display() {
     cargarFrases();
     const id = setInterval(cargar, MS_REFRESCO);
 
-    // Tiempo real: el server avisa "vehiculos:cambio" tras cada cambio en /admin.
-    // io() sin URL conecta al mismo origen (en dev lo proxya Vite); reconecta solo
-    // si se corta el wifi. Al (re)conectar refrescamos para no perder cambios que
-    // hayan pasado mientras estuvo caído. Guardar la configuración también
-    // emite "vehiculos:cambio", así las frases nuevas llegan sin recargar.
     const socket = io();
     socket.on("vehiculos:cambio", cargar);
     socket.on("vehiculos:cambio", cargarFrases);
@@ -109,8 +81,6 @@ export function Display() {
     // registrar es estable (useCallback sin dependencias): el efecto corre una vez.
   }, [registrar]);
 
-  // Vuelta automática a la bienvenida por inactividad. Solo corre cuando se está
-  // viendo la lista; cada toque real (pointerdown/keydown) reinicia la cuenta.
   useEffect(() => {
     if (bienvenida) return;
 
@@ -120,7 +90,7 @@ export function Display() {
       timer = setTimeout(volverAInicio, MS_INACTIVIDAD);
     };
 
-    reiniciar(); // empieza a contar al entrar a la lista
+    reiniciar();
     window.addEventListener("pointerdown", reiniciar);
     window.addEventListener("keydown", reiniciar);
 
@@ -135,8 +105,6 @@ export function Display() {
     return (
       <Bienvenida
         onTocar={() => {
-          // Al pasar a la lista se descarta la cola de anuncios: al volver no
-          // se muestran avisos viejos.
           descartar();
           setBienvenida(false);
         }}
@@ -156,8 +124,6 @@ export function Display() {
 
   return (
     <div className="min-h-full bg-crema text-tinta">
-      {/* Cabecera oscura con curva y resplandor dorado: mantiene el logo y la
-          referencia de conos siempre a la vista sobre el fondo crema. */}
       <CabeceraCurva
         alto="compacta"
         conos

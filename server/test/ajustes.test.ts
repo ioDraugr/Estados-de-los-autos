@@ -1,5 +1,3 @@
-// Registro de ajustes editables (ajustes.ts), contra una base descartable (ver
-// ayudas.ts, que arranca con HORAS_VISIBLE_TERMINADO=6).
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import {
@@ -14,13 +12,11 @@ import {
   obtenerPin,
 } from "./ayudas.js";
 
-// Deja los ajustes sin valor guardado (vuelven al valor por defecto).
 function borrarAjustes(): void {
   const borrar = db.prepare("DELETE FROM config WHERE clave = ?");
   for (const { clave } of AJUSTES) borrar.run(clave);
 }
 
-// Marca todos los servicios del auto como terminados hace `horas` horas.
 function terminarHace(vehiculoId: number, horas: number): void {
   db.prepare(
     `UPDATE servicios SET estado = 'terminado', actualizado_en = datetime('now', ?)
@@ -102,12 +98,9 @@ describe("ajustes", () => {
     terminarHace(id, 3);
     const visible = () => listarVehiculosVisibles().some((v) => v.id === id);
 
-    // 6 h (entorno): terminado hace 3 h => se ve.
     assert.equal(visible(), true);
-    // 2 h: ya pasó el tiempo => desaparece, sin reiniciar nada.
     guardarAjustes({ horas_visible_terminado: 2 });
     assert.equal(visible(), false);
-    // 4 h: vuelve a aparecer.
     guardarAjustes({ horas_visible_terminado: 4 });
     assert.equal(visible(), true);
   });
@@ -197,13 +190,10 @@ describe("ajustes de post-venta (sí/no y texto)", () => {
       () => guardarAjustes({ postventa_hora_desde: 15, postventa_hora_hasta: 15 }),
       /desde.*antes que.*hasta/,
     );
-    // Solo "desde", contra el "hasta" de fábrica (19).
     assert.throws(() => guardarAjustes({ postventa_hora_desde: 19 }), /no cierra/);
     guardarAjustes({ postventa_hora_desde: 8 });
-    // Solo "hasta", contra el "desde" ya guardado (8).
     assert.throws(() => guardarAjustes({ postventa_hora_hasta: 8 }), /no cierra/);
     guardarAjustes({ postventa_hora_hasta: 24 });
-    // Los dos juntos pueden moverse a la vez aunque uno solo no cerraría.
     guardarAjustes({ postventa_hora_desde: 20, postventa_hora_hasta: 22 });
     assert.equal(leerAjuste("postventa_hora_desde"), 20);
     assert.equal(leerAjuste("postventa_hora_hasta"), 22);
@@ -223,7 +213,6 @@ describe("ajustes de post-venta (sí/no y texto)", () => {
 describe("ajustes de texto (cuidados del aviso de listo)", () => {
   beforeEach(borrarAjustes);
 
-  // La definición del ajuste, para comparar con su valor por defecto.
   const definicion = (clave: string) => {
     const encontrada = AJUSTES.find((ajuste) => ajuste.clave === clave);
     if (!encontrada) throw new Error(`No existe el ajuste ${clave}.`);
@@ -325,13 +314,11 @@ describe("ajustes de texto (cuidados del aviso de listo)", () => {
     assert.equal(leerAjuste("horas_visible_terminado"), 8);
     assert.equal(leerAjuste("cuidados_polarizado"), "Primero");
 
-    // El texto no sirve: tampoco se guardan las horas.
     assert.throws(
       () =>
         guardarAjustes({ horas_visible_terminado: 10, cuidados_polarizado: "a".repeat(801) }),
       /hasta 800 caracteres/,
     );
-    // Las horas no sirven: tampoco se guarda el texto.
     assert.throws(
       () => guardarAjustes({ cuidados_polarizado: "Segundo", horas_visible_terminado: 0 }),
       /entre 1 y 72/,

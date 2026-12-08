@@ -1,6 +1,3 @@
-// Tarjeta de un auto en la grilla del showroom (estética Ejemplo.png):
-// tarjeta clara con sombra suave, botón redondo amarillo suave a la derecha,
-// últimos dígitos de la matrícula y conos de colores abajo.
 import type { Vehiculo } from "../types";
 import { COLOR_AREA, autoTerminado, ultimosDigitos } from "../dominio";
 import { PASTILLA_LISTO, RESALTE_LISTO, TARJETA } from "../tema";
@@ -33,7 +30,6 @@ export function TarjetaVehiculo({ vehiculo, onSeleccionar }: Props) {
           </p>
         </div>
 
-        {/* Botón redondo amarillo suave con flecha, como en Ejemplo.png. */}
         <span
           aria-hidden="true"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-marca-suave text-tinta transition group-hover:translate-x-0.5 group-hover:bg-marca sm:h-12 sm:w-12"

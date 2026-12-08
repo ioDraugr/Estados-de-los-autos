@@ -1,5 +1,3 @@
-// Casilla "Acepta recibir mensajes por WhatsApp" (vehiculos.ts), contra una base
-// descartable (ver ayudas.ts).
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import {
@@ -11,7 +9,6 @@ import {
   listarTodos,
 } from "./ayudas.js";
 
-// Lo que quedó guardado en la base (0/1).
 function guardado(id: number): number {
   return (
     db.prepare("SELECT acepta_whatsapp FROM vehiculos WHERE id = ?").get(id) as {

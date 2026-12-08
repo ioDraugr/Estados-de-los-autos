@@ -1,5 +1,3 @@
-// Tarjeta de un AUTO en /taller (modo General): estética crema con conos y
-// selector de estado grande por servicio.
 import type { CSSProperties } from "react";
 import { COLOR_AREA, NOMBRE_AREA, autoTerminado } from "../dominio";
 import { PASTILLA_LISTO, RESALTE_LISTO, TARJETA } from "../tema";

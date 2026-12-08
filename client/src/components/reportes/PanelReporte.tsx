@@ -1,5 +1,3 @@
-// Panel claro de /reportes: tarjeta redondeada con sombra suave y barrita
-// dorada en el encabezado.
 import type { ReactNode } from "react";
 import { TARJETA } from "../../tema";
 

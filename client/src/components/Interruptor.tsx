@@ -1,9 +1,3 @@
-// Interruptor (solo el dibujo): pista verde con la perilla a la derecha cuando
-// está prendido, pista clara con borde y perilla a la izquierda si no. Sin
-// curvas elásticas ni sombras. Va adentro de un <button role="switch"> que
-// ocupa toda la fila, así el toque no tiene que acertarle a la perilla.
-// Con `conTexto` suma "Activado" / "Desactivado" al lado: el estado no depende
-// solo del color.
 interface Props {
   prendido: boolean;
   conTexto?: boolean;

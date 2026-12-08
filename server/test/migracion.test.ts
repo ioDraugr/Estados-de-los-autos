@@ -107,7 +107,6 @@ describe("migración de una base vieja", () => {
     insertar.run(2, "resena");
     insertar.run(1, "mantenimiento");
     assert.throws(() => insertar.run(2, "cualquiera"), /CHECK constraint failed/);
-    // Sigue valiendo un aviso de cada tipo por auto.
     assert.throws(() => insertar.run(2, "resena"), /UNIQUE constraint failed/);
   });
 

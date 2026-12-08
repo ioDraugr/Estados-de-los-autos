@@ -1,5 +1,3 @@
-// "Autos que más tardaron" en el período: marca, modelo, color, últimos
-// dígitos de la matrícula, conos de áreas y duración total.
 import { COLOR_AREA, NOMBRE_AREA, formatearDuracion } from "../../dominio";
 import type { AutoLento } from "../../types";
 import { Cono } from "../Cono";

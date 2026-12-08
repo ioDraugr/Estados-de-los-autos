@@ -1,5 +1,3 @@
-// Aviso fijo abajo tras cada cambio de estado, con Deshacer grande. Lo
-// reemplaza el siguiente cambio y se va solo a los pocos segundos.
 import { useEffect, useState } from "react";
 
 export interface AvisoDeshacer {

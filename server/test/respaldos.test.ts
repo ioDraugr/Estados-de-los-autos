@@ -1,5 +1,3 @@
-// Backups automáticos (respaldos.ts), contra una base descartable y una carpeta
-// de backups temporal (ver ayudas.ts).
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -18,25 +16,21 @@ import {
   revisarDiario,
 } from "./ayudas.js";
 
-// Cada test arranca sin carpeta de backups.
 function vaciarBackups(): void {
   rmSync(CARPETA_BACKUPS, { recursive: true, force: true });
 }
 
-// Los backups que hay en la carpeta, ordenados por nombre.
 function backups(): string[] {
   return readdirSync(CARPETA_BACKUPS)
     .filter((archivo) => /^taller-.*\.db$/.test(archivo))
     .sort();
 }
 
-// Un "backup" de mentira (el contenido no importa para rotar ni para las fechas).
 function backupFalso(archivo: string): void {
   mkdirSync(CARPETA_BACKUPS, { recursive: true });
   writeFileSync(join(CARPETA_BACKUPS, archivo), "no es una base");
 }
 
-// AAAA-MM-DD en hora local, como en los nombres de los backups.
 function fechaLocal(fecha: Date): string {
   return [fecha.getFullYear(), fecha.getMonth() + 1, fecha.getDate()]
     .map((numero) => String(numero).padStart(2, "0"))
@@ -82,16 +76,13 @@ describe("backups", () => {
     const copia = new Database(ruta, { readonly: true });
     try {
       assert.equal(copia.pragma("integrity_check", { simple: true }), "ok");
-      // Un solo archivo, sin -wal al lado.
       assert.equal(copia.pragma("journal_mode", { simple: true }), "delete");
       const auto = copia.prepare("SELECT marca, matricula FROM vehiculos WHERE id = ?").get(antes.id);
       assert.deepEqual(auto, { marca: "Toyota", matricula: "SBA1234" });
-      // Las escrituras del server durante la copia entran en la copia.
       assert.equal(contarAutos(copia), contarAutos(db));
     } finally {
       copia.close();
     }
-    // No quedan temporales.
     assert.deepEqual(
       readdirSync(CARPETA_BACKUPS).filter((archivo) => archivo.startsWith(".")),
       [],
@@ -106,14 +97,12 @@ describe("backups", () => {
     viejos.forEach(backupFalso);
     const ajenos = ["notas.txt", "taller.db", "copia-taller-2020.db", ".gitkeep"];
     ajenos.forEach(backupFalso);
-    // Temporal de una copia que se cortó a la mitad.
     backupFalso(".taller-2020-01-01_00-00-00-manual.db.tmp");
 
     const info = await hacerBackup("arranque");
 
     const quedan = backups();
     assert.equal(quedan.length, MAX_BACKUPS);
-    // Se fueron los 6 más viejos (35 + el nuevo = 36) y quedó el nuevo.
     assert.deepEqual(quedan, [...viejos.slice(6), info.archivo]);
     for (const ajeno of ajenos) assert.ok(existsSync(join(CARPETA_BACKUPS, ajeno)), ajeno);
     assert.equal(existsSync(join(CARPETA_BACKUPS, ".taller-2020-01-01_00-00-00-manual.db.tmp")), false);
@@ -125,7 +114,6 @@ describe("backups", () => {
     const ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1, 12);
     const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1, 12);
 
-    // Sin carpeta, o con solo uno de ayer: no hay de hoy.
     assert.equal(hayBackupDeHoy(hoy), false);
     backupFalso(`taller-${fechaLocal(ayer)}_23-59-59-arranque.db`);
     assert.equal(hayBackupDeHoy(hoy), false);
@@ -136,11 +124,9 @@ describe("backups", () => {
     assert.match(diario.archivo, new RegExp(`^taller-${fechaLocal(hoy)}_.*-diario\\.db$`));
     assert.equal(hayBackupDeHoy(hoy), true);
 
-    // Ya hay de hoy: no hace otro.
     assert.equal(await revisarDiario(hoy), null);
     assert.equal(backups().length, 2);
 
-    // Cualquier motivo cuenta: uno de arranque de hoy también alcanza.
     vaciarBackups();
     await hacerBackup("arranque");
     assert.equal(await revisarDiario(hoy), null);
@@ -154,8 +140,6 @@ describe("backups", () => {
     const info = await primero;
     assert.deepEqual(backups(), [info.archivo]);
 
-    // Terminado ese, el próximo es otro archivo, aunque caiga en el mismo
-    // segundo, y queda después al ordenar.
     const otro = await hacerBackup("manual");
     assert.notEqual(otro.archivo, info.archivo);
     assert.deepEqual(backups(), [info.archivo, otro.archivo]);
@@ -178,11 +162,9 @@ describe("backups", () => {
     assert.equal(estado.cantidad, 2);
     assert.equal(estado.ultimoError, null);
     assert.ok(info.bytes > 0);
-    // La fecha sale del nombre (al segundo): cerca de ahora.
     const fecha = Date.parse(info.fecha);
     assert.ok(fecha >= antes - 1000 && fecha <= Date.now(), info.fecha);
 
-    // Si la carpeta no se puede usar, el backup falla sin romper nada y queda anotado.
     vaciarBackups();
     writeFileSync(CARPETA_BACKUPS, "esto no es una carpeta");
     const erroresAntes = consola.error.mock.callCount();
@@ -192,7 +174,6 @@ describe("backups", () => {
     assert.ok(conError.ultimoError?.mensaje);
     assert.ok(consola.error.mock.callCount() > erroresAntes);
 
-    // Vuelve a andar: el error se borra.
     vaciarBackups();
     await hacerBackup("manual");
     assert.equal(estadoBackups().ultimoError, null);

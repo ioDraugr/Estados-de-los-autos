@@ -1,28 +1,13 @@
-// Historial FALSO para que /reportes se vea creíble en el modo presentación.
-// Solo lo llama seed.ts, con MODO_DEMO y con la base vacía (nunca en modo normal).
-//
-// Genera ~50 autos ya retirados repartidos en las últimas ~5 semanas, siempre
-// relativos a "ahora" (así la demo se ve vigente) y de forma DETERMINÍSTICA: un
-// PRNG con semilla fija, así que la misma fecha da siempre la misma demo.
-// Movimiento de martes a viernes, poco los sábados, nada los domingos, y jamás
-// un evento en el futuro.
-//
-// Se inserta directo con SQL (no con crearVehiculo/cambiarEstado/retirarVehiculo):
-// el flujo normal programaría avisos y estos autos no deben generar ninguno.
-// Las fechas del historial van en UTC con el formato de datetime('now'), como
-// espera reportes.ts; los días y las horas de trabajo se arman en hora local.
 import { db } from "./db.js";
 import type { TipoServicio } from "./tipos.js";
 
 export const PIN_REPORTES_DEMO = "5678";
 
 const DIAS_ATRAS = 35;
-// Autos esperados por día según el día de la semana (0 = domingo).
 const PESOS_DIA = [0, 1.4, 3.9, 3.9, 3.9, 3.4, 1.0];
 const FACTOR = 0.56;
 const MIN = 60 * 1000;
 
-// Minutos que dura cada servicio (min, máx) en en_proceso → terminado.
 const DURACION: Record<TipoServicio, [number, number]> = {
   polarizado: [60, 150],
   instalacion: [120, 270],
@@ -47,8 +32,8 @@ const PESO_COLOR = [5, 4, 4, 3, 2, 2, 1, 1, 1, 1];
 
 export interface ServicioHistorico {
   tipo: TipoServicio;
-  inicio: Date; // pasa a en_proceso
-  fin: Date; // pasa a terminado
+  inicio: Date;
+  fin: Date;
 }
 
 export interface AutoHistorico {
@@ -61,7 +46,7 @@ export interface AutoHistorico {
   retiro: Date;
 }
 
-// PRNG con semilla fija (mulberry32): misma secuencia siempre.
+// mulberry32
 function crearPrng(semilla: number): () => number {
   let a = semilla >>> 0;
   return () => {
@@ -77,17 +62,14 @@ function utc(fecha: Date): string {
   return fecha.toISOString().slice(0, 19).replace("T", " ");
 }
 
-// Fecha local: día `hace` días antes de `hoy` a la hora `h` (decimal).
 function momento(hoy: Date, hace: number, h: number): Date {
   return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - hace, 0, Math.round(h * 60));
 }
 
-// Hora a la que se cierra el taller ese día (sábado, mediodía).
 function cierre(dia: Date): number {
   return dia.getDay() === 6 ? 13 : 19;
 }
 
-// Mismo día a la hora `h` (decimal) y el siguiente día de trabajo (sin domingos).
 function aHora(dia: Date, h: number): Date {
   return new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 0, Math.round(h * 60));
 }
@@ -96,10 +78,6 @@ function proximoDiaHabil(dia: Date): Date {
   return d.getDay() === 0 ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : d;
 }
 
-/**
- * El plan de autos históricos para `ahora`: puro (no toca la base). Solo quedan
- * los autos cuyo último evento (el retiro) ya pasó.
- */
 export function generarPlanHistorial(ahora: Date = new Date()): AutoHistorico[] {
   const azar = crearPrng(20261004);
   const entre = (a: number, b: number) => a + (b - a) * azar();
@@ -125,8 +103,6 @@ export function generarPlanHistorial(ahora: Date = new Date()): AutoHistorico[] 
 
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
 
-  // Arma un auto que entra el día `dia` con los servicios `tipos`. `espera` es la
-  // pausa entre servicios (minutos): corta lo normal, de días en los lentos.
   const armar = (dia: Date, tipos: TipoServicio[], horaIngreso: number, esperaDias = 0): AutoHistorico => {
     const [marca, modelo] = elegir(MODELOS);
     const ingreso = aHora(dia, horaIngreso);
@@ -190,25 +166,19 @@ export function generarPlanHistorial(ahora: Date = new Date()): AutoHistorico[] 
     }
   }
 
-  // Dos autos que tardaron notablemente más (esperaron días entre servicios).
   for (const hace of [9, 17]) {
     let dia = momento(hoy, hace, 0);
     if (dia.getDay() === 0) dia = momento(hoy, hace + 1, 0);
     autos.push(armar(dia, [...ORDEN], entre(8, 9), 1));
   }
 
-  // Nada en el futuro: un auto cuyo retiro (su último evento) no pasó, no existe.
   const limite = ahora.getTime() - MIN;
   return autos
     .filter((a) => a.retiro.getTime() <= limite)
     .sort((x, y) => x.ingreso.getTime() - y.ingreso.getTime());
 }
 
-/**
- * Inserta el historial falso y el PIN de /reportes. Se llama desde seed.ts DENTRO
- * de su transacción y solo con la base vacía. Insert directo: sin avisos.
- * Devuelve cuántos autos cargó.
- */
+// Inserta directo con SQL para no programar avisos de WhatsApp.
 export function cargarHistorialDemo(ahora: Date = new Date()): number {
   const autos = generarPlanHistorial(ahora);
   const insertarVehiculo = db.prepare(
@@ -247,7 +217,6 @@ export function cargarHistorialDemo(ahora: Date = new Date()): number {
       }
       insertarEvento.run(id, null, null, "retiro", null, null, utc(auto.retiro));
     }
-    // Mismo formato que auth.ts (texto plano en config). No pisa uno existente.
     db.prepare("INSERT OR IGNORE INTO config (clave, valor) VALUES ('pin_reportes', ?)").run(PIN_REPORTES_DEMO);
   });
   cargar();

@@ -1,7 +1,3 @@
-// Frase rotativa de la bienvenida (las que se editan en /admin → Configuración):
-// muestra una a la vez, en oro claro, y cada tanto pasa a la siguiente con un
-// fundido suave. Sin frases no muestra nada (ni deja un hueco); con una sola,
-// la deja quieta.
 import { useEffect, useState } from "react";
 
 // Cada cuánto cambia la frase, y cuánto dura el fundido de salida (tiene que
@@ -14,10 +10,7 @@ interface Props {
 }
 
 export function FraseRotativa({ frases }: Props) {
-  // Cuántas veces avanzó; la frase es indice % cantidad, así si la lista cambia
-  // (se agregó o quitó una frase) nunca queda apuntando fuera de rango.
   const [indice, setIndice] = useState(0);
-  // false mientras la frase se está apagando, antes de cambiarla.
   const [visible, setVisible] = useState(true);
   const cantidad = frases.length;
 

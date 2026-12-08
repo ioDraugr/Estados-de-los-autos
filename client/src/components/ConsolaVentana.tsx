@@ -1,8 +1,3 @@
-// Ventana flotante de la consola de /admin (hoy: Configuración). Se abre
-// encima de la lista de autos, con el fondo atenuado; se cierra con el botón
-// "Cerrar" de la barra de título, con Escape o tocando afuera. En el celular
-// ocupa toda la pantalla. Foco: entra al botón Cerrar, queda atrapado adentro
-// mientras está abierta y vuelve a donde estaba al cerrar.
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 interface Props {
@@ -27,7 +22,6 @@ export function ConsolaVentana({ titulo, onCerrar, children }: Props) {
   useEffect(() => {
     const previo = document.activeElement as HTMLElement | null;
     cerrar.current?.focus();
-    // Sin scroll de la página de atrás mientras la ventana está abierta.
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function teclado(e: KeyboardEvent) {

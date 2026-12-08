@@ -13,44 +13,28 @@
     format("woff2-variations");
 }
 
-/* Identidad visual compartida por /display, /admin y /taller. Definir los
-   colores acá (y no sueltos en cada componente) es lo que mantiene las tres
-   vistas iguales: cambiar el amarillo de la marca es cambiar una línea.
-   Los colores de los conos NO viven acá: son de dominio y están en dominio.ts. */
 @theme {
   --font-sans: "Geist Variable", system-ui, sans-serif;
 
-  /* Paleta clásica Taller ML (Ejemplo.png): cabecera negra con resplandor
-     dorado, fondo crema cálido, tarjetas claras con sombra suave y oro ML. */
-  --color-tinta: #0e0e0e; /* negro: la parte oscura y el texto sobre crema */
-  --color-tinta-suave: #6b6558; /* texto secundario sobre crema */
-  --color-crema: #f5efe1; /* fondo claro cálido */
-  --color-crema-alta: #faf6ec; /* tarjetas sobre el fondo crema */
-  --color-linea: #e6dcc6; /* bordes suaves entre claros */
-  --color-marca: #f2c230; /* amarillo dorado de la marca */
-  --color-marca-suave: #f6da92; /* botón redondo, detalles */
-  --color-listo: #15803d; /* verde de "terminado" */
-  --color-tabaco: #1c1915; /* capa oscura sutil sobre negro */
-  --color-arena: #ece3cf; /* rellenos suaves y estado "esperando" */
-  --color-peligro: #b91c1c; /* errores y acciones destructivas */
-  --color-listo-vivo: #16a34a; /* verde encendido */
-  --color-listo-claro: #86efac; /* verde claro, para usar sobre oscuro */
+  --color-tinta: #0e0e0e;
+  --color-tinta-suave: #6b6558;
+  --color-crema: #f5efe1;
+  --color-crema-alta: #faf6ec;
+  --color-linea: #e6dcc6;
+  --color-marca: #f2c230;
+  --color-marca-suave: #f6da92;
+  --color-listo: #15803d;
+  --color-tabaco: #1c1915;
+  --color-arena: #ece3cf;
+  --color-peligro: #b91c1c;
+  --color-listo-vivo: #16a34a;
+  --color-listo-claro: #86efac;
 }
 
-/* Variantes propias (se usan como sm:, lg:, etc.):
-   - tv:         la pantalla del showroom (1920×1080 o más, aunque el navegador
-                 no esté a pantalla completa). Pide ancho Y alto, así una
-                 notebook ancha pero baja no agranda la ficha de más.
-   - bajo:       pantallas muy bajas (celular acostado): se achican márgenes y
-                 textos para que entre lo importante.
-   - sin-vidrio: navegadores sin backdrop-filter. Ahí un velo translúcido deja
-                 ver nítido lo de atrás, así que se oscurece o se vuelve opaco. */
 @custom-variant tv (@media (min-width: 1536px) and (min-height: 900px));
 @custom-variant bajo (@media (max-height: 560px));
 @custom-variant sin-vidrio (@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))));
 
-/* Base para modo kiosko del showroom: alto contraste, sin selección de texto
-   ni resaltado al tocar (pantalla táctil). */
 html,
 body,
 #root {
@@ -85,29 +69,18 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Materiales de vidrio. Capas translúcidas que desenfocan lo que tienen
-   detrás (los fondos ambientales de abajo). Son utilidades de Tailwind, así se
-   combinan con el resto de las clases (rounded-*, p-*, etc.).
-   Si el navegador no soporta backdrop-filter, cada una usa su mismo color casi
-   opaco para que el texto se siga leyendo bien.
-   --------------------------------------------------------------------------- */
-
-/* Superficie clara de tarjetas: crema alta con borde fino y sombra suave. */
 @utility vidrio-claro {
   background-color: #faf6ec;
   border: 1px solid #e6dcc6;
   box-shadow: 0 3px 14px rgba(14, 14, 14, 0.06);
 }
 
-/* Superficie oscura sobre la cabecera negra (cápsula de bienvenida). */
 @utility vidrio-oscuro {
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
 }
 
-/* Anuncio dorado de "auto listo" en la bienvenida. */
 @utility vidrio-oro {
   background: linear-gradient(160deg, #f6da92, #f2c230);
   border: 1px solid rgba(255, 248, 225, 0.85);
@@ -116,14 +89,12 @@ body {
     0 16px 40px -16px rgba(0, 0, 0, 0.65);
 }
 
-/* Hoja clara: modales y fichas que se apoyan encima de todo. */
 @utility vidrio-hoja-clara {
   background-color: #f5efe1;
   border: 1px solid #e6dcc6;
   box-shadow: 0 20px 50px -16px rgba(14, 14, 14, 0.35);
 }
 
-/* Hoja oscura: lo mismo que la hoja clara, sobre el fondo oscuro. */
 @utility vidrio-hoja-oscura {
   background-color: rgba(43, 35, 27, 0.62);
   -webkit-backdrop-filter: blur(40px) saturate(180%);
@@ -133,14 +104,11 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 50px 120px -30px rgba(0, 0, 0, 0.8);
 
-  /* Sin desenfoque, opaca del todo (misma razón que la hoja clara). */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background-color: #2b231b;
   }
 }
 
-/* Títulos grandes sobre fondo oscuro: el texto se pinta con un degradé de
-   marfil a lino tostado, como luz que cae de arriba. */
 @utility texto-degrade {
   background-image: linear-gradient(180deg, #faf6ee 25%, #cdbd9f 100%);
   -webkit-background-clip: text;
@@ -149,25 +117,13 @@ body {
   color: transparent;
 }
 
-/* ---------------------------------------------------------------------------
-   Fondos ambientales: "manchas de luz" detrás del vidrio, para que tenga algo
-   que desenfocar. Se hacen con radial-gradient y no con elementos con
-   filter: blur, que en la pantalla del showroom y en la tablet cuestan mucho
-   más.
-   Las manchas quedan quietas al hacer scroll. No se usa
-   background-attachment: fixed porque Safari de iPhone/iPad lo ignora (ahí
-   las manchas se iban con el scroll): van en un ::before con position: fixed
-   que tapa la ventana, detrás del contenido (z-index: -1) y sin recibir
-   toques. El isolation: isolate del elemento hace que ese -1 quede por
-   encima de su propio color de fondo y no se esconda detrás de la página.
-   --------------------------------------------------------------------------- */
-
-/* Fondo claro de toda la app: crema cálido. */
 @utility fondo-claro {
   background-color: #f5efe1;
 }
 
-/* Fondo oscuro: carbón con tabaco, luz dorada y bosque. */
+/* No se usa background-attachment: fixed porque Safari de iPhone/iPad lo
+   ignora: las manchas van en un ::before con position: fixed y z-index: -1, y
+   isolation: isolate evita que quede detrás del propio background-color. */
 @utility fondo-oscuro {
   background-color: #16130f;
   isolation: isolate;
@@ -185,10 +141,6 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Curvas de la cabecera oscura (CabeceraCurva): separan la parte negra del
-   fondo crema con un radio elíptico amplio y resplandor dorado interior.
-   --------------------------------------------------------------------------- */
 .curva {
   border-bottom-left-radius: 50% 56px;
   border-bottom-right-radius: 50% 56px;
@@ -227,7 +179,6 @@ body {
   }
 }
 
-/* Flecha de la bienvenida: baja y sube suave. */
 @keyframes flotar {
   0%,
   100% {
@@ -242,13 +193,6 @@ body {
   animation: flotar 1.8s ease-in-out infinite;
 }
 
-/* ---------------------------------------------------------------------------
-   Animaciones del showroom. Todas se apagan con prefers-reduced-motion (regla
-   de arriba). Las demoras escalonadas que dependen del elemento van en el
-   componente (style animationDelay).
-   --------------------------------------------------------------------------- */
-
-/* Textos de la bienvenida: entran subiendo y se enfocan. */
 @keyframes subir {
   from {
     opacity: 0;
@@ -266,7 +210,6 @@ body {
   animation: subir 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Pulso dorado que se expande desde el aro de un servicio en proceso. */
 @keyframes anillo {
   0% {
     box-shadow: 0 0 0 0 rgba(235, 184, 47, 0.55);
@@ -323,7 +266,6 @@ body {
   animation-delay: 420ms;
 }
 
-/* Ficha del auto: la hoja entra subiendo desde abajo. */
 @keyframes hoja {
   from {
     opacity: 0;
@@ -339,8 +281,6 @@ body {
   animation: hoja 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
-/* Barra de progreso de la ficha: los tramos se llenan de izquierda a derecha
-   un momento después de que entra la hoja. */
 @keyframes llenar {
   from {
     transform: scaleX(0);
@@ -355,7 +295,6 @@ body {
   animation: llenar 0.9s 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both;
 }
 
-/* El tramo de un trabajo en proceso titila suave. */
 @keyframes titilar {
   0%,
   100% {
@@ -378,8 +317,6 @@ body {
     titilar 1.8s ease-in-out infinite;
 }
 
-/* Anuncio dorado de "auto listo" (AnuncioListo.tsx): entra fundiéndose y
-   creciendo apenas. */
 @keyframes anuncio {
   from {
     opacity: 0;
@@ -419,7 +356,6 @@ body {
   }
 }
 
-/* Punto del PIN que se acaba de marcar: aparece creciendo, con un rebote. */
 @keyframes marcar {
   from {
     transform: scale(0.2);
@@ -433,18 +369,6 @@ body {
   animation: marcar 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
-/* ---------------------------------------------------------------------------
-   Emblema ML de la bienvenida (EmblemaML.tsx). Todo se dibuja en un escenario
-   de 360×360 px y se escala entero con --emblema-escala, así el 3D no se
-   deforma en ningún tamaño. Cada pieza tiene un estilo "quieto" que se ve
-   bien armado cuando las animaciones están apagadas (menos movimiento): el
-   rombo de frente, las ondas y los destellos ocultos, el brillo fuera del
-   rombo y los puntos de las órbitas mirando a cámara.
-   --------------------------------------------------------------------------- */
-
-/* Caja que ocupa el emblema en el layout, del tamaño ya escalado. Más chico en
-   el celular, completo en pantallas grandes, y achicado en pantallas bajas
-   (celular acostado, notebooks) para que entren los textos debajo. */
 .emblema {
   --emblema-escala: 0.6;
   position: relative;
@@ -504,8 +428,6 @@ body {
   transform: scale(var(--emblema-escala));
 }
 
-/* Halo dorado detrás de todo, que late lento. Acá sí va un filter: blur: es
-   un solo elemento y solo en la bienvenida. */
 .emblema-halo {
   position: absolute;
   left: -40px;
@@ -531,8 +453,6 @@ body {
   }
 }
 
-/* Sombra dorada en el "piso": se achica y aclara cuando el emblema sube (mismo
-   ritmo y curva que emblema-flotar). */
 .emblema-sombra {
   position: absolute;
   left: 86px;
@@ -558,7 +478,6 @@ body {
   }
 }
 
-/* Todo el emblema (ondas, escena 3D y destellos) sube y baja. */
 .emblema-flotar {
   position: absolute;
   inset: 0;
@@ -575,7 +494,6 @@ body {
   }
 }
 
-/* Ondas en forma de rombo que se expanden y se apagan. Quietas: ocultas. */
 .emblema-onda {
   position: absolute;
   left: 110px;
@@ -602,8 +520,6 @@ body {
   }
 }
 
-/* Entrada de la escena: aparece creciendo y enderezándose. La perspectiva es
-   la "cámara" de todo el 3D de adentro. */
 .emblema-entrada {
   position: absolute;
   inset: 0;
@@ -622,13 +538,11 @@ body {
   }
 }
 
-/* Contenedor 3D: sus hijos conservan su profundidad (no se aplanan). */
 .emblema-3d {
   position: absolute;
   transform-style: preserve-3d;
 }
 
-/* Órbitas acostadas alrededor del rombo. */
 .emblema-orbita {
   position: absolute;
   left: 0;
@@ -678,7 +592,6 @@ body {
   }
 }
 
-/* El rombo se mece de lado a lado… */
 .emblema-vaiven {
   animation: emblema-vaiven 6s ease-in-out infinite;
 }
@@ -693,7 +606,6 @@ body {
   }
 }
 
-/* …y cada 8 s da una vuelta entera en Y (el resto del tiempo, quieto). */
 .emblema-giro {
   animation: emblema-giro 8s cubic-bezier(0.65, 0, 0.25, 1) 1.6s infinite;
 }
@@ -709,8 +621,6 @@ body {
   }
 }
 
-/* Cara del rombo (frente o dorso): se oculta cuando queda de espaldas, así al
-   girar se ve la otra. */
 .emblema-cara {
   position: absolute;
   left: 0;
@@ -721,8 +631,6 @@ body {
   backface-visibility: hidden;
 }
 
-/* Cada lámina del rombo (cara o capa del canto): un cuadrado de esquinas
-   redondeadas que, girado 45°, es el rombo. */
 .emblema-capa {
   position: absolute;
   left: 30px;
@@ -733,8 +641,6 @@ body {
   border-radius: 26px;
 }
 
-/* Vidrio dorado de las caras: degradé de oro claro a oro tostado, filo de luz
-   arriba y sombra interior abajo. */
 .emblema-rombo {
   background: linear-gradient(135deg, #fadf8c 0%, #ebb82f 48%, #be8a18 100%);
   border: 1px solid rgba(255, 244, 210, 0.75);
@@ -743,7 +649,6 @@ body {
     inset 0 -12px 30px rgba(120, 80, 10, 0.35);
 }
 
-/* El frente además resplandece hacia abajo y recorta el brillo que lo cruza. */
 .emblema-rombo-frente {
   overflow: hidden;
   box-shadow:
@@ -752,7 +657,6 @@ body {
     0 30px 80px -20px rgba(235, 184, 47, 0.75);
 }
 
-/* Brillo que cruza el frente cada 4 s. Quieto: afuera del rombo (no se ve). */
 .emblema-brillo {
   position: absolute;
   left: 40px;
@@ -775,7 +679,6 @@ body {
   }
 }
 
-/* "ML" de cada cara, en Geist como el logo. */
 .emblema-letras {
   position: absolute;
   left: 0;
@@ -791,7 +694,6 @@ body {
   color: #16130f;
 }
 
-/* Destellos: estrellitas que aparecen, giran y se apagan. Quietos: ocultos. */
 .emblema-destello {
   position: absolute;
   opacity: 0;
@@ -815,26 +717,21 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Tokens de vistas del personal (/admin, /taller, /reportes): unificados con
-   la paleta cálida clásica (crema, crema-alta, lino, tinta y oro ML).
-   --------------------------------------------------------------------------- */
 @theme {
-  --color-con-fondo: #f5efe1; /* crema: fondo de la página */
-  --color-con-sup: #faf6ec; /* crema alta: tarjetas y paneles */
-  --color-con-sup2: #ece3cf; /* arena: hover y rellenos suaves */
-  --color-con-borde: #e6dcc6; /* lino: bordes suaves */
+  --color-con-fondo: #f5efe1;
+  --color-con-sup: #faf6ec;
+  --color-con-sup2: #ece3cf;
+  --color-con-borde: #e6dcc6;
   --color-con-borde-fuerte: #d4c5a3;
-  --color-con-texto: #0e0e0e; /* tinta */
-  --color-con-suave: #6b6558; /* texto secundario */
-  --color-con-acento: #f2c230; /* oro ML */
+  --color-con-texto: #0e0e0e;
+  --color-con-suave: #6b6558;
+  --color-con-acento: #f2c230;
   --color-con-acento-claro: #f2c230;
-  --color-con-listo: #15803d; /* verde listo */
+  --color-con-listo: #15803d;
   --color-con-listo-claro: #15803d;
-  --color-con-peligro: #b91c1c; /* rojo peligro */
+  --color-con-peligro: #b91c1c;
 }
 
-/* Foco visible: anillo en tinta con separación. */
 @utility con-foco {
   &:focus-visible {
     outline: 3px solid #0e0e0e;
@@ -842,17 +739,10 @@ body {
   }
 }
 
-/* Contenedor de Configuración dentro de la ventana flotante: conserva la misma
-   paleta crema y redondeada del resto de la app. */
 .tema-consola {
   background-color: var(--color-crema);
 }
 
-/* ---------------------------------------------------------------------------
-   Animaciones de la consola de /taller. Solo transform y opacity, cortas
-   (150-250 ms, el destello 600 ms). La regla global de prefers-reduced-motion
-   de arriba las deja en 0,01 ms, así que también quedan cubiertas.
-   --------------------------------------------------------------------------- */
 @keyframes con-anim-entrada {
   from {
     opacity: 0;
@@ -890,15 +780,12 @@ body {
   }
 }
 
-/* Pantalla o modo que aparece: fade + deslizamiento corto. */
 @utility con-anim-entrada {
   animation: con-anim-entrada 220ms ease-out both;
 }
-/* Tarjeta de una grilla en la primera carga (la demora va en el componente). */
 @utility con-anim-item {
   animation: con-anim-entrada 200ms ease-out both;
 }
-/* Destello del fondo de lo que se acaba de tocar (solo opacity). */
 @utility con-anim-destello {
   position: absolute;
   inset: 0;

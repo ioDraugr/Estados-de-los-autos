@@ -1,5 +1,3 @@
-// Selector de los tres estados de un servicio para /taller (General): alto
-// táctil de 56px, estética crema + oro + verde.
 import type { EstadoServicio } from "../types";
 
 interface Props {

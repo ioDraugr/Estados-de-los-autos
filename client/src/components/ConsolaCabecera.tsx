@@ -1,5 +1,3 @@
-// Cabecera de /admin: cabecera oscura curva con resplandor dorado, logo ML,
-// etiqueta y acciones globales (+ Nuevo auto, Configuración, Salir).
 import { BOTON_OSCURO } from "../tema";
 import { CabeceraCurva } from "./CabeceraCurva";
 

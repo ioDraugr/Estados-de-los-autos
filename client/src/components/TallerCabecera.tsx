@@ -1,5 +1,3 @@
-// Cabecera de /taller: cabecera oscura curva con resplandor dorado, logo ML,
-// indicador de conexión en vivo y botones Cambiar modo / Salir.
 import { BOTON_OSCURO } from "../tema";
 import { CabeceraCurva } from "./CabeceraCurva";
 

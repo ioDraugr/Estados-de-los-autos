@@ -1,4 +1,3 @@
-// Búsqueda y filtros (estado y área) de la lista de /admin.
 import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import type { TipoServicio } from "../types";
 import type { FiltroEstado } from "./consola";

@@ -1,10 +1,3 @@
-// La parte oscura con la curva amplia y resplandor dorado hacia el fondo crema:
-// le da la misma identidad a /display, /admin, /taller y /reportes.
-// Arriba va el logo ML a la izquierda y, según la vista, la referencia de
-// conos y/o las acciones a la derecha.
-//
-//   alto="hero"     → pantalla de bienvenida del showroom (con el rombo 3D).
-//   alto="compacta" → cabecera curva baja para todas las vistas con contenido.
 import type { ReactNode } from "react";
 import { AREAS, COLOR_AREA, NOMBRE_AREA } from "../dominio";
 import { Cono } from "./Cono";
@@ -12,15 +5,10 @@ import { LogoML } from "./LogoML";
 
 interface Props {
   alto: "hero" | "compacta";
-  // Referencia "cono = área" arriba a la derecha.
   conos?: boolean;
-  // Botones propios de la vista (Inicio, + Nuevo auto, Salir…).
   acciones?: ReactNode;
-  // Etiqueta opcional al lado del logo (ej. "Admin", "Taller", "Reportes").
   etiqueta?: string;
-  // Contenido centrado del hero (emblema 3D, título, subtítulo, frase).
   children?: ReactNode;
-  // Solo en el hero: cápsula del taller en vivo o anuncio de "listo".
   pie?: ReactNode;
   // Mantenido por compatibilidad; todas las vistas usan la cabecera curva oscura.
   tono?: "oscuro" | "claro";
@@ -48,7 +36,6 @@ export function CabeceraCurva({
           "inset 0 -42px 28px -32px rgba(238, 172, 28, 0.85), 0 8px 28px -14px rgba(242, 194, 48, 0.22)",
       }}
     >
-      {/* Fila superior: logo (+ etiqueta opcional) a la izquierda, conos y acciones a la derecha. */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-center gap-3 sm:gap-4">
           <LogoML className="h-10 w-auto shrink-0 sm:h-12 xl:h-14" />

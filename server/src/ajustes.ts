@@ -1,20 +1,8 @@
-// Ajustes del taller que se cambian desde /admin → Configuración. Cada ajuste se
-// define una vez en AJUSTES (qué es, cómo se muestra y qué valores acepta) y su
-// valor vive en la tabla config (clave/valor). La variable de entorno, si hay,
-// solo da el valor inicial: lo que se guarda desde /admin manda.
-//
-// Para sumar uno alcanza con agregarlo a AJUSTES (y, si es de un tipo nuevo, su
-// validación en `validar`, su lectura en `desdeTexto` y su guardado en `aTexto`). El PIN NO es un ajuste:
-// se cambia aparte, pidiendo el actual (ver auth.ts).
 import { db } from "./db.js";
 import { ErrorValidacion } from "./errores.js";
 
-// Tipos de ajuste: número entero (con "−" / "+"), sí/no (interruptor), texto
-// (los cuidados del aviso de listo, los mensajes de post-venta, el link de reseñas)
-// y lista de frases cortas (las de la bienvenida del showroom).
 export type TipoAjuste = "entero" | "booleano" | "texto" | "lista";
 
-// En qué tarjeta de Configuración aparece cada ajuste.
 export type GrupoAjuste = "showroom" | "cuidados" | "postventa";
 
 interface AjusteBase {
@@ -36,28 +24,18 @@ interface AjusteBooleano extends AjusteBase {
   porDefecto: boolean;
 }
 
-// Texto libre. Se guarda sin los espacios de las puntas.
 interface AjusteTexto extends AjusteBase {
   tipo: "texto";
-  // Largo máximo (ya sin espacios de las puntas).
   maxLargo: number;
-  // Si se puede dejar vacío y qué significa lo decide el que lo usa (un cuidado
-  // vacío no se manda; sin link la reseña no sale).
   permiteVacio: boolean;
-  // "url": si no está vacío, tiene que ser un link http(s).
   formato?: "url";
-  // Campo de varias líneas (los mensajes) o de una sola (el link).
   multilinea: boolean;
   porDefecto: string;
 }
 
-// Lista de frases cortas, de una línea cada una. Se guarda en config una por
-// línea. Puede quedar vacía (el que la usa decide qué significa).
 interface AjusteLista extends AjusteBase {
   tipo: "lista";
-  // Cuántas frases como mucho.
   maxCantidad: number;
-  // Largo máximo de cada frase (ya sin espacios de más).
   maxLargo: number;
   porDefecto: readonly string[];
 }
@@ -66,10 +44,8 @@ export type DefinicionAjuste = AjusteEntero | AjusteBooleano | AjusteTexto | Aju
 export type ValorAjuste = number | boolean | string | readonly string[];
 export type AjusteConValor = DefinicionAjuste & { valor: ValorAjuste };
 
-// Largo máximo de los cuidados (van dentro del WhatsApp de "listo").
 const MAX_LARGO_CUIDADOS = 800;
 
-// Ayuda común a los dos mensajes de post-venta.
 const AYUDA_MARCADORES =
   "Donde escribas {marca} y {modelo} va la marca y el modelo del auto; {link} se cambia por el link de reseñas. Nunca se manda la matrícula.";
 
@@ -100,9 +76,6 @@ export const AJUSTES = [
       "Polarizado con garantía escrita",
     ],
   },
-
-  // --- Cuidados que se suman al WhatsApp de "listo", uno por servicio que se le
-  // hizo al auto (ver avisos.ts). Los textos iniciales los aprobó el taller. ---
   {
     clave: "cuidados_instalacion",
     grupo: "cuidados",
@@ -142,10 +115,6 @@ export const AJUSTES = [
     porDefecto:
       "Durante los primeros 7 días no lo laves y, si podés, evitá dejarlo bajo la lluvia. Después lavalo a mano con shampoo neutro y paño de microfibra; evitá los lavaderos con cepillos y los productos con cera o abrasivos. Si le cae caca de pájaro o resina, sacala cuanto antes con agua.",
   },
-
-  // --- Post-venta por WhatsApp (ver postventa.ts) ---
-  // Días y meses se aplican al retirar el auto (cambiarlos vale para los
-  // próximos retiros); lo demás se mira justo antes de mandar cada mensaje.
   {
     clave: "postventa_resena_activa",
     grupo: "postventa",
@@ -265,9 +234,6 @@ export const AJUSTES = [
 
 export type ClaveAjuste = (typeof AJUSTES)[number]["clave"];
 
-// Qué devuelve leerAjuste según el tipo del ajuste pedido: number para los
-// enteros, boolean para los sí/no y string para los de texto (así vehiculos.ts
-// hace cuentas y avisos.ts arma mensajes sin convertir nada).
 interface ValorPorTipo {
   entero: number;
   booleano: boolean;
@@ -277,8 +243,6 @@ interface ValorPorTipo {
 export type ValorDe<C extends ClaveAjuste> =
   ValorPorTipo[Extract<(typeof AJUSTES)[number], { clave: C }>["tipo"]];
 
-// Valor actual del ajuste: el guardado en config o, si no hay (o no sirve), el
-// valor por defecto. Se lee en cada llamada: un cambio vale al instante.
 export function leerAjuste<C extends ClaveAjuste>(clave: C): ValorDe<C> {
   const definicion = buscar(clave);
   if (!definicion) throw new Error(`Ajuste desconocido: ${clave}`);
@@ -289,7 +253,6 @@ export function leerAjuste<C extends ClaveAjuste>(clave: C): ValorDe<C> {
   return (valor ?? definicion.porDefecto) as ValorDe<C>;
 }
 
-// Todos los ajustes, con su definición y su valor actual (para la pantalla).
 export function listarAjustes(): AjusteConValor[] {
   return AJUSTES.map((definicion) => ({
     ...definicion,
@@ -297,12 +260,6 @@ export function listarAjustes(): AjusteConValor[] {
   }));
 }
 
-/**
- * Guarda varios ajustes juntos: `{ clave: valor, ... }`. Primero valida todos
- * (clave conocida, tipo, rango o largo, y que el horario de post-venta tenga
- * sentido) y recién después guarda, en una transacción: o se guardan todos o
- * ninguno. Si algo no sirve, ErrorValidacion.
- */
 export function guardarAjustes(cambios: unknown): void {
   if (typeof cambios !== "object" || cambios === null || Array.isArray(cambios)) {
     throw new ErrorValidacion("Los ajustes tienen que venir como { clave: valor }.");
@@ -327,14 +284,10 @@ export function guardarAjustes(cambios: unknown): void {
   })();
 }
 
-// --- Interno ---
-
 function buscar(clave: string): DefinicionAjuste | undefined {
   return AJUSTES.find((definicion) => definicion.clave === clave);
 }
 
-// Revisa el valor que llega por la API y lo devuelve listo para guardar (los
-// textos, sin espacios en las puntas). Si no sirve, ErrorValidacion con el motivo.
 function validar(definicion: DefinicionAjuste, valor: unknown): ValorAjuste {
   const { etiqueta } = definicion;
   switch (definicion.tipo) {
@@ -377,7 +330,6 @@ function validar(definicion: DefinicionAjuste, valor: unknown): ValorAjuste {
       if (!Array.isArray(valor) || valor.some((frase) => typeof frase !== "string")) {
         throw new ErrorValidacion(`"${etiqueta}" tiene que ser una lista de textos.`);
       }
-      // Cada frase en una sola línea y sin espacios de más; las vacías no cuentan.
       const frases = (valor as string[])
         .map((frase) => frase.replace(/\s+/g, " ").trim())
         .filter((frase) => frase !== "");
@@ -397,8 +349,6 @@ function validar(definicion: DefinicionAjuste, valor: unknown): ValorAjuste {
   }
 }
 
-// El horario de post-venta: "desde" tiene que ser antes que "hasta". Se mira con
-// lo que se está guardando y, para el que no viene, con lo que ya estaba.
 function validarHorario(validados: { clave: string; valor: ValorAjuste }[]): void {
   const nuevo = (clave: ClaveAjuste) => validados.find((v) => v.clave === clave)?.valor;
   const desdeNuevo = nuevo("postventa_hora_desde");
@@ -413,16 +363,12 @@ function validarHorario(validados: { clave: string; valor: ValorAjuste }[]): voi
   }
 }
 
-// Cómo se guarda cada valor en config (todo es texto): sí/no como "1"/"0" y
-// las listas, una frase por línea.
 function aTexto(valor: ValorAjuste): string {
   if (typeof valor === "boolean") return valor ? "1" : "0";
   if (Array.isArray(valor)) return valor.join("\n");
   return String(valor);
 }
 
-// Lo guardado en config, ya con su tipo; undefined si no sirve (por ejemplo,
-// editado a mano), y entonces leerAjuste usa el valor por defecto.
 function desdeTexto(definicion: DefinicionAjuste, crudo: string): ValorAjuste | undefined {
   try {
     switch (definicion.tipo) {
@@ -440,13 +386,10 @@ function desdeTexto(definicion: DefinicionAjuste, crudo: string): ValorAjuste | 
   }
 }
 
-// Las frases de la bienvenida, lo único de la configuración que ve /display
-// (GET /api/frases, sin PIN).
 export function frasesBienvenida(): { frases: string[] } {
   return { frases: [...leerAjuste("frases_bienvenida")] };
 }
 
-// ¿Es un link http(s) bien armado?
 function esLink(texto: string): boolean {
   try {
     const url = new URL(texto);
@@ -456,8 +399,6 @@ function esLink(texto: string): boolean {
   }
 }
 
-// Entero de una env var dentro de [min, max]; si falta, usa el default y si no
-// sirve, avisa por consola y también usa el default.
 function enteroDeEntorno(nombre: string, porDefecto: number, min: number, max: number): number {
   const crudo = process.env[nombre];
   if (crudo === undefined || crudo.trim() === "") return porDefecto;

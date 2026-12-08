@@ -1,7 +1,3 @@
-// Mensajes de post-venta (postventa.ts + el despachador de avisos.ts): se
-// programan al retirar y salen solo en horario, espaciados y a quien aceptó.
-// Contra una base descartable y con envíos de mentira (ver ayudas.ts). El
-// horario se prueba con un reloj fijo: despacharPendientes(envio, reloj).
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import {
@@ -22,21 +18,16 @@ import type { TipoServicio } from "../src/tipos.js";
 
 const LINK = "https://g.page/r/ml-center/review";
 
-// Relojes fijos, en hora local (lo que usa el despachador). El 1/10/2026 es
-// jueves y el 4/10/2026, domingo.
 const jueves = (hora: number, minuto = 0) => () => new Date(2026, 9, 1, hora, minuto);
 const domingo = (hora: number) => () => new Date(2026, 9, 4, hora);
 const EN_HORARIO = jueves(12);
 
-// Deja los ajustes de post-venta como de fábrica, pero con el link cargado.
 function ajustesDeFabrica(): void {
   const borrar = db.prepare("DELETE FROM config WHERE clave = ?");
   for (const { clave } of AJUSTES) borrar.run(clave);
   guardarAjustes({ postventa_resena_link: LINK });
 }
 
-// Da de alta un auto (con celular y consentimiento, salvo que se diga otra
-// cosa), lo retira y devuelve su id.
 function retirado(
   servicios: TipoServicio[] = ["polarizado"],
   { telefono = "099 123 456" as string | null, acepta = true } = {},
@@ -46,7 +37,6 @@ function retirado(
   return id;
 }
 
-// Cuántos segundos faltan para que venza el aviso, contra una fecha de SQLite.
 function segundosContra(vehiculoId: number, tipo: string, referencia: string): number {
   const { segundos } = db
     .prepare(
@@ -68,7 +58,6 @@ describe("programar al retirar", () => {
     assert.equal(leerAviso(id, "resena")?.estado, "pendiente");
     assert.ok(segundosContra(id, "resena", "+3 days") < 5);
     assert.equal(leerAviso(id, "mantenimiento"), undefined);
-    // Los del taller pendientes sí se cancelan, como siempre.
     assert.equal(leerAviso(id, "ingreso")?.estado, "cancelado");
   });
 
@@ -165,7 +154,6 @@ describe("despacho de post-venta", () => {
       { estado: "pendiente", intentos: 0 },
     );
 
-    // A las 10 en punto ya sale.
     await despacharPendientes(envio, jueves(10));
     assert.equal(leerAviso(id, "resena")?.estado, "enviado");
   });
@@ -203,20 +191,17 @@ describe("despacho de post-venta", () => {
 
     const envio = enviadorFalso();
     await despacharPendientes(envio, EN_HORARIO);
-    // Sale uno solo (el más viejo); el otro queda pendiente, sin intentos.
     assert.equal(leerAviso(primero, "resena")?.estado, "enviado");
     assert.deepEqual(
       { estado: leerAviso(segundo, "resena")?.estado, intentos: leerAviso(segundo, "resena")?.intentos },
       { estado: "pendiente", intentos: 0 },
     );
 
-    // Un aviso del taller sale aunque la post-venta esté esperando.
     const enTaller = crearAuto(["polarizado"]);
     await despacharPendientes(envio, EN_HORARIO);
     assert.equal(leerAviso(enTaller.id, "ingreso")?.estado, "enviado");
     assert.equal(leerAviso(segundo, "resena")?.estado, "pendiente");
 
-    // Pasados los 3 minutos, sale el segundo.
     db.prepare(
       "UPDATE avisos SET enviado_en = datetime('now', '-4 minutes') WHERE vehiculo_id = ? AND tipo = 'resena'",
     ).run(primero);
@@ -258,7 +243,6 @@ describe("despacho de post-venta", () => {
     await despacharPendientes(enviadorFalso(), domingo(12));
     assert.equal(leerAviso(id, "resena")?.estado, "pendiente");
 
-    // Lo vuelven a activar antes de que abra el horario: sale.
     guardarAjustes({ postventa_resena_activa: true });
     const envio = enviadorFalso();
     await despacharPendientes(envio, EN_HORARIO);

@@ -12,7 +12,6 @@ export function useEntradaInicial(ms = 800): boolean {
   return entrada;
 }
 
-// Demora escalonada (máx. 8 elementos, 40 ms entre uno y otro) o nada.
 export function propsEntrada(entrada: boolean, indice: number) {
   return entrada && indice < 8
     ? {

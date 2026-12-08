@@ -1,6 +1,3 @@
-// Pantalla de bienvenida del showroom (modo kiosko): cabecera oscura curva
-// con resplandor dorado sobre el fondo crema, conservando el emblema ML 3D
-// giratorio, las frases rotativas, la cápsula en vivo y el anuncio de "listo".
 import type { ReactNode } from "react";
 import type { Vehiculo } from "../types";
 import { CabeceraCurva } from "./CabeceraCurva";
@@ -11,11 +8,8 @@ import { FraseRotativa } from "./FraseRotativa";
 
 interface Props {
   onTocar: () => void;
-  // La lista de /display; null mientras todavía no llegó.
   vehiculos: Vehiculo[] | null;
-  // Frases de Configuración; vacía = no se muestra ninguna.
   frases: string[];
-  // Aviso que, mientras venga, ocupa el lugar de la cápsula en el pie.
   anuncio?: ReactNode;
 }
 
@@ -30,10 +24,8 @@ export function Bienvenida({ onTocar, vehiculos, frases, anuncio }: Props) {
       className="flex min-h-full w-full flex-col bg-crema pb-6 text-left sm:pb-10"
     >
       <CabeceraCurva alto="hero" conos pie={pie}>
-        {/* Rombo giratorio animado 3D del inicio */}
         <EmblemaML />
 
-        {/* "TALLER ML" entre dos líneas doradas, como en Ejemplo.png. */}
         <div
           className="animate-subir flex items-center gap-4 sm:gap-6"
           style={{ animationDelay: "0.1s" }}
@@ -61,7 +53,6 @@ export function Bienvenida({ onTocar, vehiculos, frases, anuncio }: Props) {
 
         <FraseRotativa frases={frases} />
 
-        {/* Flecha dorada flotante invitando a tocar */}
         <Flecha
           direccion="abajo"
           className="animate-flotar mt-3 h-9 w-9 text-marca sm:mt-5 sm:h-12 sm:w-12 bajo:hidden"

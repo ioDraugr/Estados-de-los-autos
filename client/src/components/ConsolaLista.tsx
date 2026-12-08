@@ -1,5 +1,3 @@
-// Lista de autos de /admin: tarjetas claras redondeadas con sombra suave,
-// matrícula visible, conos de áreas y botón de avance rápido.
 import { COLOR_AREA, NOMBRE_AREA, autoTerminado } from "../dominio";
 import { PASTILLA_LISTO, TARJETA } from "../tema";
 import type { EstadoServicio, Servicio, Vehiculo } from "../types";

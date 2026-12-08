@@ -1,23 +1,9 @@
-// Cono de un servicio dentro de un círculo de vidrio, para el fondo oscuro del
-// showroom (tarjeta y ficha del auto). El círculo cuenta el estado sin texto:
-//   - esperando:  círculo apenas marcado.
-//   - en_proceso: aro dorado (en la tarjeta, además, un pulso que se expande).
-//   - terminado:  cono atenuado y una insignia verde con un tilde.
-//
-// Con tono="claro" (/taller, /admin y el alta de un auto) es un círculo blanco
-// translúcido con sombra suave: sobre las tarjetas claras las franjas del cono
-// se perdían contra el fondo. Ahí el círculo no cuenta el estado (lo dice el
-// selector de al lado); solo el cono se atenúa cuando está terminado.
 import type { EstadoServicio } from "../types";
 import { Cono } from "./Cono";
 
 interface Props {
   color: string;
   estado: EstadoServicio;
-  // "ficha" es la versión grande del detalle (en la pantalla del showroom,
-  // variante tv, crece con la hoja); "tarjeta", la de la grilla.
-  // En claro: "ficha" para /taller (más grande) y "tarjeta" para /admin y el
-  // formulario.
   tamano: "tarjeta" | "ficha";
   tono?: "oscuro" | "claro";
 }

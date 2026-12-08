@@ -1,4 +1,3 @@
-// Barra para elegir período en /reportes: Semana / Mes, flechas y "Hoy".
 import { TARJETA } from "../../tema";
 import type { PeriodoReporte } from "../../types";
 
